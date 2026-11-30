@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use TsmlForUnity\ExtendedValues\PostMetaExtendedValues;
 use Unity\Locations\Interfaces\Location;
 
 /**
@@ -19,6 +20,8 @@ use Unity\Locations\Interfaces\Location;
  */
 class TsmlLocation implements Location
 {
+    use PostMetaExtendedValues;
+
     private int $id;
     private string $name;
     private string $address;

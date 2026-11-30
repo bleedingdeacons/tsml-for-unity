@@ -9,9 +9,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use TsmlForUnity\ExtendedValues\ExtendedValueMeta;
 use Unity\Core\StoredValueKey;
-use Unity\Members\Interfaces\MemberFactory;
 use Unity\Members\Interfaces\Member;
+use Unity\Members\Interfaces\MemberFactory;
 use Unity\Members\Interfaces\MemberRepository;
 use Unity\Members\PreferredContact;
 use function do_action;
@@ -197,13 +198,7 @@ class TsmlMemberRepository implements MemberRepository
 
         $members = $this->findAll([
             'numberposts' => 2,
-            'meta_query' => [
-                [
-                    'key' => TsmlMemberFields::EXTENDED_VALUE_META_PREFIX . $key,
-                    'value' => $value,
-                    'compare' => '=',
-                ],
-            ],
+            'meta_query' => [ExtendedValueMeta::clause($key, $value)],
         ]);
 
         return count($members) === 1 ? $members[0] : null;

@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use TsmlForUnity\ExtendedValues\PostMetaExtendedValues;
 use Unity\Positions\Interfaces\Position;
 
 /**
@@ -16,6 +17,8 @@ use Unity\Positions\Interfaces\Position;
  */
 class TsmlPosition implements Position
 {
+    use PostMetaExtendedValues;
+
     private int $id;
     private int $minimumSobriety;
     private int $termYears;

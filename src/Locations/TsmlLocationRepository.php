@@ -9,10 +9,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Unity\Locations\Interfaces\LocationFactory;
-use Unity\Locations\Interfaces\Location;
-use Unity\Locations\Interfaces\LocationRepository;
 use Exception;
+use TsmlForUnity\ExtendedValues\ExtendedValueMeta;
+use Unity\Locations\Interfaces\Location;
+use Unity\Locations\Interfaces\LocationFactory;
+use Unity\Locations\Interfaces\LocationRepository;
 use function get_posts;
 use function wp_parse_args;
 
@@ -48,6 +49,35 @@ class TsmlLocationRepository implements LocationRepository
     public function findById(int $id): ?Location
     {
         return $this->factory->createFromSource($id);
+    }
+
+    /**
+     * Find the one location carrying a Unity extended value
+     *
+     * Queries the post meta {@see ExtendedValueMeta} writes it to. Two are
+     * asked for so that a value shared by more than one location is seen, and
+     * answered with null rather than whichever came first.
+     *
+     * @param string $key
+     * @param string $value
+     * @return Location|null
+     */
+    public function findByValue(string $key, string $value): ?Location
+    {
+        $clause = ExtendedValueMeta::clause($key, $value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        // posts_per_page, not numberposts: the defaults set posts_per_page, and
+        // get_posts() only reads numberposts when posts_per_page is empty.
+        $found = $this->findAll([
+            'posts_per_page' => 2,
+            'meta_query' => [$clause],
+        ]);
+
+        return count($found) === 1 ? $found[0] : null;
     }
 
     /**

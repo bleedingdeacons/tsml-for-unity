@@ -9,10 +9,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Unity\Positions\Interfaces\PositionFactory;
-use Unity\Positions\Interfaces\Position;
-use Unity\Positions\Interfaces\PositionRepository;
 use Exception;
+use TsmlForUnity\ExtendedValues\ExtendedValueMeta;
+use Unity\Positions\Interfaces\Position;
+use Unity\Positions\Interfaces\PositionFactory;
+use Unity\Positions\Interfaces\PositionRepository;
 use function get_posts;
 use function is_wp_error;
 use function update_field;
@@ -43,6 +44,35 @@ class TsmlPositionRepository implements PositionRepository
     public function findById(int $id): ?Position
     {
         return $this->factory->createFromSource($id);
+    }
+
+    /**
+     * Find the one position carrying a Unity extended value
+     *
+     * Queries the post meta {@see ExtendedValueMeta} writes it to. Two are
+     * asked for so that a value shared by more than one position is seen, and
+     * answered with null rather than whichever came first.
+     *
+     * @param string $key
+     * @param string $value
+     * @return Position|null
+     */
+    public function findByValue(string $key, string $value): ?Position
+    {
+        $clause = ExtendedValueMeta::clause($key, $value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        // posts_per_page, not numberposts: the defaults set posts_per_page, and
+        // get_posts() only reads numberposts when posts_per_page is empty.
+        $found = $this->findAll([
+            'posts_per_page' => 2,
+            'meta_query' => [$clause],
+        ]);
+
+        return count($found) === 1 ? $found[0] : null;
     }
 
     /**
