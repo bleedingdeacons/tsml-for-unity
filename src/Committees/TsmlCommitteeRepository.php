@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use TsmlForUnity\ExtendedValues\ExtendedValueMeta;
 use TsmlForUnity\Members\TsmlMemberFields;
 use TsmlForUnity\Positions\TsmlPositionFields;
 use Unity\Committees\Interfaces\Committee;
@@ -60,6 +61,33 @@ class TsmlCommitteeRepository implements CommitteeRepository
     public function findById(int $id): ?Committee
     {
         return $this->factory->createFromSource($id);
+    }
+
+    /**
+     * Find the one committee carrying a Unity extended value
+     *
+     * Queries the term meta {@see ExtendedValueMeta} writes it to. Two are
+     * asked for so that a value shared by more than one committee is seen, and
+     * answered with null rather than whichever came first.
+     *
+     * @param string $key
+     * @param string $value
+     * @return Committee|null
+     */
+    public function findByValue(string $key, string $value): ?Committee
+    {
+        $clause = ExtendedValueMeta::clause($key, $value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        $found = $this->queryTerms([
+            'number' => 2,
+            'meta_query' => [$clause],
+        ]);
+
+        return count($found) === 1 ? $found[0] : null;
     }
 
     /**

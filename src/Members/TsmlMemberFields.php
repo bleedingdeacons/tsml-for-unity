@@ -9,6 +9,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use TsmlForUnity\ExtendedValues\ExtendedValueMeta;
+
 /**
  * Field Constants for TSML Member
  *
@@ -68,7 +70,7 @@ final class TsmlMemberFields
      * `unity_kv_AppleUserId`. Not an ACF field, so the ACF admin screen and
      * Reconcile never see it.
      */
-    public const EXTENDED_VALUE_META_PREFIX = 'unity_kv_';
+    public const EXTENDED_VALUE_META_PREFIX = ExtendedValueMeta::PREFIX;
 
     private function __construct()
     {

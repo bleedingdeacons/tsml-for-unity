@@ -9,8 +9,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingFactory;
+use TsmlForUnity\ExtendedValues\ExtendedValueMeta;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeeting;
+use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingFactory;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingRepository;
 use function get_post;
 use function get_posts;
@@ -50,6 +51,35 @@ class TsmlIntergroupMeetingRepository implements IntergroupMeetingRepository
         }
 
         return $this->intergroupMeetingFactory->createFromSource($id);
+    }
+
+    /**
+     * Find the one intergroup meeting carrying a Unity extended value
+     *
+     * Queries the post meta {@see ExtendedValueMeta} writes it to. Two are
+     * asked for so that a value shared by more than one intergroup meeting is seen, and
+     * answered with null rather than whichever came first.
+     *
+     * @param string $key
+     * @param string $value
+     * @return IntergroupMeeting|null
+     */
+    public function findByValue(string $key, string $value): ?IntergroupMeeting
+    {
+        $clause = ExtendedValueMeta::clause($key, $value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        // posts_per_page, not numberposts: the defaults set posts_per_page, and
+        // get_posts() only reads numberposts when posts_per_page is empty.
+        $found = $this->findAll([
+            'posts_per_page' => 2,
+            'meta_query' => [$clause],
+        ]);
+
+        return count($found) === 1 ? $found[0] : null;
     }
 
     /**

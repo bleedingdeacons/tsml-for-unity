@@ -9,10 +9,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Unity\Groups\Interfaces\GroupFactory;
-use Unity\Groups\Interfaces\Group;
-use Unity\Groups\Interfaces\GroupRepository;
 use Exception;
+use TsmlForUnity\ExtendedValues\ExtendedValueMeta;
+use Unity\Groups\Interfaces\Group;
+use Unity\Groups\Interfaces\GroupFactory;
+use Unity\Groups\Interfaces\GroupRepository;
 use function get_posts;
 use function is_wp_error;
 use function update_field;
@@ -43,6 +44,35 @@ class TsmlGroupRepository implements GroupRepository
     public function findById(int $id): ?Group
     {
         return $this->factory->createFromSource($id);
+    }
+
+    /**
+     * Find the one group carrying a Unity extended value
+     *
+     * Queries the post meta {@see ExtendedValueMeta} writes it to. Two are
+     * asked for so that a value shared by more than one group is seen, and
+     * answered with null rather than whichever came first.
+     *
+     * @param string $key
+     * @param string $value
+     * @return Group|null
+     */
+    public function findByValue(string $key, string $value): ?Group
+    {
+        $clause = ExtendedValueMeta::clause($key, $value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        // posts_per_page, not numberposts: the defaults set posts_per_page, and
+        // get_posts() only reads numberposts when posts_per_page is empty.
+        $found = $this->findAll([
+            'posts_per_page' => 2,
+            'meta_query' => [$clause],
+        ]);
+
+        return count($found) === 1 ? $found[0] : null;
     }
 
     /**

@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use TsmlForUnity\ExtendedValues\TermMetaExtendedValues;
 use Unity\Committees\Interfaces\Committee;
 
 /**
@@ -22,6 +23,8 @@ use Unity\Committees\Interfaces\Committee;
  */
 class TsmlCommittee implements Committee
 {
+    use TermMetaExtendedValues;
+
     /**
      * Committee constructor
      *

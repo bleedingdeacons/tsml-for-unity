@@ -9,8 +9,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Unity\Groups\Interfaces\Group;
+use TsmlForUnity\ExtendedValues\PostMetaExtendedValues;
 use Unity\Contacts\Interfaces\Contact;
+use Unity\Groups\Interfaces\Group;
 use Unity\Meetings\Interfaces\Meeting;
 
 /**
@@ -20,6 +21,8 @@ use Unity\Meetings\Interfaces\Meeting;
  */
 class TsmlGroup implements Group
 {
+    use PostMetaExtendedValues;
+
     private int $id;
     private string $title;
     private string $email;

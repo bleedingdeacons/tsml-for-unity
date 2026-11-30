@@ -9,8 +9,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Unity\Meetings\Interfaces\Meeting;
+use TsmlForUnity\ExtendedValues\PostMetaExtendedValues;
 use Unity\Locations\Interfaces\Location;
+use Unity\Meetings\Interfaces\Meeting;
 
 /**
  * Class Meeting
@@ -31,6 +32,8 @@ use Unity\Locations\Interfaces\Location;
  */
 class TsmlMeeting implements Meeting
 {
+    use PostMetaExtendedValues;
+
     /**
      * Constructor.
      *

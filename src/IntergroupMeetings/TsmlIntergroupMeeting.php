@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use TsmlForUnity\ExtendedValues\PostMetaExtendedValues;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeeting;
 
 /**
@@ -16,6 +17,8 @@ use Unity\IntergroupMeetings\Interfaces\IntergroupMeeting;
  */
 class TsmlIntergroupMeeting implements IntergroupMeeting
 {
+    use PostMetaExtendedValues;
+
     private int $id;
 
     private string $title;
