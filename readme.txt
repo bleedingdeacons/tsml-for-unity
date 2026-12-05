@@ -5,7 +5,7 @@ Requires at least: 6.0
 Tested up to: 7.1.1
 Stable tag: 2.2.1
 Build date: 2026/12/05 21:58:17
-Requires PHP: 8.4
+Requires PHP: 8.6
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -154,7 +154,7 @@ tsml-for-unity/
 
 == Requirements ==
 
-* PHP 8.0 or higher (8.1+ recommended)
+* PHP 8.6 or higher
 * WordPress 6.0 or higher
 * [Unity](https://github.com/bleeding-deacons/unity) plugin — installed and activated
 * [12 Step Meeting List (TSML)](https://wordpress.org/plugins/12-step-meeting-list/) plugin — installed and activated
