@@ -3,8 +3,8 @@ Contributors: thebleedingdeacons
 Tags: meetings, tsml, 12-step, groups, integration
 Requires at least: 6.0
 Tested up to: 7.1.1
-Stable tag: 2.2.0
-Build date: 2026/11/30 22:41:27
+Stable tag: 2.2.1
+Build date: 2026/12/05 21:58:17
 Requires PHP: 8.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
