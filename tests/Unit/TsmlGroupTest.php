@@ -7,6 +7,7 @@ namespace TsmlForUnity\Tests\Unit;
 use TsmlForUnity\Contacts\TsmlContact;
 use TsmlForUnity\Groups\TsmlGroup;
 use Unity\Groups\Interfaces\Group;
+use Unity\Testing\Doubles\MeetingStub;
 
 /*
  * Tests for TsmlGroup entity
@@ -83,6 +84,15 @@ test('is valid requires a title', function () {
     // with a title is still valid.
     expect((new TsmlGroup(id: 0, title: 'Named'))->isValid())->toBeTrue()
         ->and((new TsmlGroup(id: 3, title: 'Named'))->isValid())->toBeTrue();
+});
+
+test('has active meetings is true when any meeting is published', function () {
+    $draft = new MeetingStub(id: 1, state: 'draft');
+    $published = new MeetingStub(id: 2, state: 'publish');
+
+    expect((new TsmlGroup(id: 1))->hasActiveMeetings())->toBeFalse()
+        ->and((new TsmlGroup(id: 1, meetings: [$draft]))->hasActiveMeetings())->toBeFalse()
+        ->and((new TsmlGroup(id: 1, meetings: [$draft, $published]))->hasActiveMeetings())->toBeTrue();
 });
 
 test('has contribution options is true when any handle is set', function () {

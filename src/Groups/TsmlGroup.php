@@ -129,6 +129,17 @@ class TsmlGroup implements Group
     /**
      * {@inheritdoc}
      */
+    public function hasActiveMeetings(): bool
+    {
+        return array_any(
+            $this->meetings,
+            static fn (Meeting $meeting): bool => $meeting->getState() === 'publish'
+        );
+    }
+
+    /**
+     * {@inheritdoc}
+     */
     public function getLink(): string
     {
         return $this->link;
