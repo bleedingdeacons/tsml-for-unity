@@ -32,40 +32,8 @@ class TsmlMemberFactory implements MemberFactory
      */
     public function createFromSource(int $id): Member
     {
-        $homeGroupField = get_field(TsmlMemberFields::FIELD_HOME_GROUP, $id);
-        $homeGroupId = 0;
-
-        if ($homeGroupField instanceof \WP_Post) {
-            // ACF post object field returns WP_Post object
-            $homeGroupId = $homeGroupField->ID;
-        } elseif (is_array($homeGroupField) && !empty($homeGroupField)) {
-            // ACF relationship field returns array of post objects or IDs
-            $firstItem = $homeGroupField[0];
-            if ($firstItem instanceof \WP_Post) {
-                $homeGroupId = $firstItem->ID;
-            } elseif (is_numeric($firstItem)) {
-                $homeGroupId = (int) $firstItem;
-            }
-        } elseif (is_numeric($homeGroupField)) {
-            $homeGroupId = (int) $homeGroupField;
-        }
-
-        // Handle intergroup position field (ACF post object field)
-        $intergroupPositionField = get_field(TsmlMemberFields::FIELD_INTERGROUP_POSITION, $id);
-        $intergroupPositionId = 0;
-
-        if ($intergroupPositionField instanceof \WP_Post) {
-            $intergroupPositionId = $intergroupPositionField->ID;
-        } elseif (is_array($intergroupPositionField) && !empty($intergroupPositionField)) {
-            $firstItem = $intergroupPositionField[0];
-            if ($firstItem instanceof \WP_Post) {
-                $intergroupPositionId = $firstItem->ID;
-            } elseif (is_numeric($firstItem)) {
-                $intergroupPositionId = (int) $firstItem;
-            }
-        } elseif (is_numeric($intergroupPositionField)) {
-            $intergroupPositionId = (int) $intergroupPositionField;
-        }
+        $homeGroupId = self::firstPostId(get_field(TsmlMemberFields::FIELD_HOME_GROUP, $id));
+        $intergroupPositionId = self::firstPostId(get_field(TsmlMemberFields::FIELD_INTERGROUP_POSITION, $id));
 
         // ACF date_picker returns d/m/Y (per the field's return_format).
         // Normalise to Y-m-d so the value is safe for DateTime parsing,
@@ -97,7 +65,7 @@ class TsmlMemberFactory implements MemberFactory
         // building the member rather than inline in the argument list.
         $landlineNumber = (string) (get_field(TsmlMemberFields::FIELD_LANDLINE_NUMBER, $id) ?? '');
 
-        // Named arguments: the constructor takes 25 parameters, so a positional
+        // Named arguments: the constructor takes 27 parameters, so a positional
         // call silently rebinds every argument after any parameter later
         // inserted into the middle of the signature. That has happened before.
         return new TsmlMember(
@@ -128,6 +96,15 @@ class TsmlMemberFactory implements MemberFactory
             responderCertification: ResponderCertification::fromAcfValue(
                 get_field(TsmlMemberFields::FIELD_RESPONDER_CERTIFICATION, $id)
             ),
+            // A Yes/No checkbox rather than a true/false field, so it returns
+            // the list of ticked values. An ordinary (bool) cast would read
+            // the default, ['no'], as true.
+            telephoneMentor: in_array(
+                'yes',
+                (array) (get_field(TsmlMemberFields::FIELD_TELEPHONE_MENTOR, $id) ?: []),
+                true
+            ),
+            assignedMentor: self::firstPostId(get_field(TsmlMemberFields::FIELD_ASSIGNED_MENTOR, $id)),
             area: (string) (get_field(TsmlMemberFields::FIELD_AREA, $id) ?? ''),
             // ACF checkbox fields return array of selected option values,
             // or null/false when nothing is selected. Normalise to a plain
@@ -166,6 +143,8 @@ class TsmlMemberFactory implements MemberFactory
      * @param bool               $twelfthStepper  12th-step availability flag
      * @param bool               $telephoneResponder Telephone responder availability flag
      * @param ResponderCertification $responderCertification Certification stage; None unless a responder
+     * @param bool               $telephoneMentor Mentors other telephone responders
+     * @param int                $assignedMentor  Member post ID of their own mentor, 0 if none
      * @param string             $area            Geographic area covered for 12th-step calls
      * @param array<int, string> $accepts         Forms of contact accepted for 12th-step calls
      * @param bool               $gdprAccepted    GDPR acceptance flag
@@ -194,6 +173,8 @@ class TsmlMemberFactory implements MemberFactory
         bool $twelfthStepper = false,
         bool $telephoneResponder = false,
         ResponderCertification $responderCertification = ResponderCertification::None,
+        bool $telephoneMentor = false,
+        int $assignedMentor = 0,
         string $area = '',
         array $accepts = [],
         bool $gdprAccepted = false,
@@ -225,6 +206,8 @@ class TsmlMemberFactory implements MemberFactory
             twelfthStepper: $twelfthStepper,
             telephoneResponder: $telephoneResponder,
             responderCertification: $responderCertification,
+            telephoneMentor: $telephoneMentor,
+            assignedMentor: $assignedMentor,
             area: $area,
             accepts: $accepts,
             gdprAccepted: $gdprAccepted,
@@ -234,5 +217,28 @@ class TsmlMemberFactory implements MemberFactory
             gdprAcceptanceStatement: $gdprAcceptanceStatement,
             updated: $updated
         );
+    }
+
+    /**
+     * The post ID held by an ACF post object or relationship field.
+     *
+     * A post object field returns a WP_Post; a relationship field returns an
+     * array of posts or IDs, depending on its return format. Only the first
+     * entry of an array is used: these are all single-valued on Member.
+     *
+     * @param mixed $field Raw value as returned by get_field()
+     * @return int The post ID, 0 when the field is empty
+     */
+    private static function firstPostId(mixed $field): int
+    {
+        if (is_array($field)) {
+            $field = $field[0] ?? null;
+        }
+
+        if ($field instanceof \WP_Post) {
+            return $field->ID;
+        }
+
+        return is_numeric($field) ? (int) $field : 0;
     }
 }

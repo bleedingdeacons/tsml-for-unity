@@ -144,6 +144,16 @@ it('rejects a member it did not build', function () {
     $this->revisor->revise(new MemberStub(id: 1), mobileNumber: '07999999999');
 })->throws(InvalidArgumentException::class, 'can only revise a TsmlMember');
 
+test('the mentor fields are carried over, and can be cleared', function () {
+    $kept = $this->revisor->revise(revisorMember(), mobileNumber: '07999999999');
+    $cleared = $this->revisor->revise(revisorMember(), telephoneMentor: false, assignedMentor: 0);
+
+    expect($kept->isTelephoneMentor())->toBeTrue()
+        ->and($kept->getAssignedMentor())->toBe(77)
+        ->and($cleared->isTelephoneMentor())->toBeFalse()
+        ->and($cleared->getAssignedMentor())->toBe(0);
+});
+
 // ─── the landline and the preference it governs ─────────────────
 test('revising the landline alone leaves the preference alone', function () {
     $revised = $this->revisor->revise(revisorMember(), landlineNumber: '01179611111');
@@ -217,6 +227,8 @@ function revisorMember(): TsmlMember
         preferredContact: PreferredContact::Landline,
         twelfthStepper: true,
         telephoneResponder: true,
+        telephoneMentor: true,
+        assignedMentor: 77,
         area: 'North',
         accepts: ['accepts-male'],
         gdprAccepted: true,

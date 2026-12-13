@@ -307,6 +307,14 @@ class TsmlMemberChangeTracker implements MemberChangeTracker
             return true;
         }
 
+        if ($originalMember->isTelephoneMentor() !== $updatedMember->isTelephoneMentor()) {
+            return true;
+        }
+
+        if ($originalMember->getAssignedMentor() !== $updatedMember->getAssignedMentor()) {
+            return true;
+        }
+
         if ($originalMember->getArea() !== $updatedMember->getArea()) {
             return true;
         }
