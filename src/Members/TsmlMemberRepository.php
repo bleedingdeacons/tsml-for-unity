@@ -426,6 +426,13 @@ class TsmlMemberRepository implements MemberRepository
             $member->getResponderCertification()->value,
             $postId
         );
+        // A Yes/No checkbox, so ACF stores the list of ticked values.
+        update_field(
+            TsmlMemberFields::FIELD_TELEPHONE_MENTOR,
+            [$member->isTelephoneMentor() ? 'yes' : 'no'],
+            $postId
+        );
+        update_field(TsmlMemberFields::FIELD_ASSIGNED_MENTOR, $member->getAssignedMentor(), $postId);
         update_field(TsmlMemberFields::FIELD_AREA, $member->getArea(), $postId);
         // ACF stores checkbox fields as an array of selected option
         // values, so pass the list straight through.

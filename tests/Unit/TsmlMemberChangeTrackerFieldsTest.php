@@ -107,6 +107,8 @@ test('changing a tracked field fires member changing', function (array $updatedA
     'twelfth stepper'        => [['twelfthStepper' => true]],
     'telephone responder'    => [['telephoneResponder' => true]],
     'responder certification' => [['responderCertification' => ResponderCertification::Certified]],
+    'telephone mentor'       => [['telephoneMentor' => true]],
+    'assigned mentor'        => [['assignedMentor' => 77]],
     'area'                   => [['area' => 'North']],
     'accepts'                => [['accepts' => ['calls']]],
 ]);

@@ -371,6 +371,27 @@ test('update writes mobile when the preference has no landline behind it', funct
         ->and($captured[TsmlMemberFields::FIELD_PREFERRED_CONTACT])->toBe('Mobile');
 });
 
+test('update writes the mentor fields', function (bool $isMentor, array $stored) {
+    $postId = 5102;
+    $member = new MemberStub(id: $postId, telephoneMentor: $isMentor, assignedMentor: 77);
+
+    stubExistingPost($postId);
+    $this->factory->method('createFromSource')->willReturn($member);
+    Functions\expect('wp_update_post')->once()->andReturn($postId);
+
+    $captured = [];
+    captureUpdateFieldCalls($captured);
+
+    $this->repository->update($member);
+
+    // ACF stores the checkbox's ticked values, not a boolean.
+    expect($captured[TsmlMemberFields::FIELD_TELEPHONE_MENTOR])->toBe($stored)
+        ->and($captured[TsmlMemberFields::FIELD_ASSIGNED_MENTOR])->toBe(77);
+})->with([
+    'a mentor'     => [true, ['yes']],
+    'not a mentor' => [false, ['no']],
+]);
+
 // ─── findByValue() ──────────────────────────────────────────────
 test('find by value queries the prefixed extended value meta key', function () {
     $postId = 4242;

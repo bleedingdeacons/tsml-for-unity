@@ -50,6 +50,8 @@ class TsmlMember implements Member
      * @param bool               $twelfthStepper           Available for 12th-step calls
      * @param bool               $telephoneResponder       Available as a telephone responder
      * @param ResponderCertification $responderCertification Certification stage; None unless a responder
+     * @param bool               $telephoneMentor          Mentors other telephone responders
+     * @param int                $assignedMentor           Member post ID of their own mentor, 0 if none
      * @param string             $area                     Geographic area covered
      * @param array<int, string> $accepts                  Forms of contact accepted
      * @param bool               $gdprAccepted             GDPR acceptance flag
@@ -77,6 +79,8 @@ class TsmlMember implements Member
         private readonly bool $twelfthStepper = false,
         private readonly bool $telephoneResponder = false,
         private readonly ResponderCertification $responderCertification = ResponderCertification::None,
+        private readonly bool $telephoneMentor = false,
+        private readonly int $assignedMentor = 0,
         private readonly string $area = '',
         private readonly array $accepts = [],
         private readonly bool $gdprAccepted = false,
@@ -116,6 +120,8 @@ class TsmlMember implements Member
             'twelfthStepper'             => $this->twelfthStepper,
             'telephoneResponder'         => $this->telephoneResponder,
             'responderCertification'     => $this->responderCertification,
+            'telephoneMentor'            => $this->telephoneMentor,
+            'assignedMentor'             => $this->assignedMentor,
             'area'                       => $this->area,
             'accepts'                    => $this->accepts,
             'gdprAccepted'               => $this->gdprAccepted,
@@ -229,6 +235,16 @@ class TsmlMember implements Member
     public function getResponderCertification(): ResponderCertification
     {
         return $this->responderCertification;
+    }
+
+    public function isTelephoneMentor(): bool
+    {
+        return $this->telephoneMentor;
+    }
+
+    public function getAssignedMentor(): int
+    {
+        return $this->assignedMentor;
     }
 
     public function getArea(): string

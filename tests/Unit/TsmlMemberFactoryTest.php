@@ -56,6 +56,8 @@ it('creates member with basic fields', function () {
         TsmlMemberFields::FIELD_TWELFTH_STEPPER => true,
         TsmlMemberFields::FIELD_TELEPHONE_RESPONDER => true,
         TsmlMemberFields::FIELD_RESPONDER_CERTIFICATION => 'Certified',
+        TsmlMemberFields::FIELD_TELEPHONE_MENTOR => ['yes'],
+        TsmlMemberFields::FIELD_ASSIGNED_MENTOR => [new \WP_Post(['ID' => 77, 'post_type' => 'intergroup-member'])],
         TsmlMemberFields::FIELD_AREA => 'North London',
         TsmlMemberFields::FIELD_ACCEPTS => ['phone', 'email'],
     ]);
@@ -82,6 +84,8 @@ it('creates member with basic fields', function () {
         ->and($member->isTwelfthStepper())->toBeTrue()
         ->and($member->isTelephoneResponder())->toBeTrue()
         ->and($member->getResponderCertification())->toBe(ResponderCertification::Certified)
+        ->and($member->isTelephoneMentor())->toBeTrue()
+        ->and($member->getAssignedMentor())->toBe(77)
         ->and($member->getArea())->toBe('North London')
         ->and($member->getAccepts())->toBe(['phone', 'email']);
 });
@@ -178,6 +182,8 @@ it('handles null fields with defaults', function () {
         ->and($member->isTwelfthStepper())->toBeFalse()
         ->and($member->isTelephoneResponder())->toBeFalse()
         ->and($member->getResponderCertification())->toBe(ResponderCertification::None)
+        ->and($member->isTelephoneMentor())->toBeFalse()
+        ->and($member->getAssignedMentor())->toBe(0)
         ->and($member->getArea())->toBe('')
         ->and($member->getAccepts())->toBe([]);
 });
@@ -212,6 +218,8 @@ function mockDefaultFields(int $postId, array $overrides = []): void
         // Conditional logic hides this field for a non-responder, so ACF
         // returns nothing for it.
         TsmlMemberFields::FIELD_RESPONDER_CERTIFICATION => null,
+        TsmlMemberFields::FIELD_TELEPHONE_MENTOR => ['no'],
+        TsmlMemberFields::FIELD_ASSIGNED_MENTOR => false,
         TsmlMemberFields::FIELD_AREA => '',
         TsmlMemberFields::FIELD_ACCEPTS => null,
     ], GDPR_FIELDS_UNSET, $overrides));
@@ -227,6 +235,34 @@ function mockGdprFields(int $postId): void
         TsmlMemberFields::FIELD_GDPR_ACCEPTANCE_STATEMENT => '',
     ]);
 }
+
+/*
+ * The field is a Yes/No checkbox, so "not a mentor" comes back as ['no'] —
+ * a truthy array. Nothing stops both boxes being ticked; Yes wins.
+ */
+test('the mentor checkbox is read by its ticked values', function (mixed $stored, bool $expected) {
+    mockDefaultFields(405, [TsmlMemberFields::FIELD_TELEPHONE_MENTOR => $stored]);
+
+    expect($this->factory->createFromSource(405)->isTelephoneMentor())->toBe($expected);
+})->with([
+    'yes'           => [['yes'], true],
+    'no'            => [['no'], false],
+    'both ticked'   => [['yes', 'no'], true],
+    'nothing ticked' => [[], false],
+    'never saved'   => [null, false],
+    'empty string'  => ['', false],
+]);
+
+test('the assigned mentor is the first post in the relationship', function (mixed $stored, int $expected) {
+    mockDefaultFields(406, [TsmlMemberFields::FIELD_ASSIGNED_MENTOR => $stored]);
+
+    expect($this->factory->createFromSource(406)->getAssignedMentor())->toBe($expected);
+})->with([
+    'several ids' => [[55, 56], 55],
+    'single id'   => ['55', 55],
+    'empty'       => [[], 0],
+    'never saved' => [null, 0],
+]);
 
 test('a member with no landline reads back as preferring mobile', function () {
     $postId = 400;

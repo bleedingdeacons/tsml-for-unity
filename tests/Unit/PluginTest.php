@@ -220,6 +220,8 @@ test('the member field map carries the acf field names and keys', function () {
     // Downstream plugins look these up by constant name.
     expect($memberConfig['FIELD_PERSONAL_EMAIL'])->toBe('about-layout-group_personal-email')
         ->and($memberConfig['FIELD_RESPONDER_CERTIFICATION'])->toBe('service-layout-group_responder-certification')
+        ->and($memberConfig['FIELD_TELEPHONE_MENTOR'])->toBe('service-layout-group_is-telephone-mentor')
+        ->and($memberConfig['FIELD_ASSIGNED_MENTOR'])->toBe('service-layout-group_telephone-mentor')
         ->and($memberConfig)->toHaveKey('KEY_RESPONDER_CERTIFICATION');
 });
 
