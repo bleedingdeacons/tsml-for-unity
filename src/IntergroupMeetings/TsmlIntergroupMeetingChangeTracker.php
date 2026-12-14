@@ -63,6 +63,8 @@ class TsmlIntergroupMeetingChangeTracker implements IntergroupMeetingChangeTrack
             return;
         }
 
+        self::$originalMeeting = null;
+
         try {
             self::$originalMeeting = $this->repository->findById($postId);
 
@@ -96,6 +98,7 @@ class TsmlIntergroupMeetingChangeTracker implements IntergroupMeetingChangeTrack
 
             if (!$updatedMeeting) {
                 \TsmlForUnity\Plugin::logError('Could not fetch updated intergroup meeting for post ID: ' . $postId);
+                self::$originalMeeting = null;
                 return;
             }
 
@@ -120,6 +123,7 @@ class TsmlIntergroupMeetingChangeTracker implements IntergroupMeetingChangeTrack
 
             self::$originalMeeting = null;
         } catch (Exception $e) {
+            self::$originalMeeting = null;
             \TsmlForUnity\Plugin::logError('Error checking for intergroup meeting changes: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
         }
     }

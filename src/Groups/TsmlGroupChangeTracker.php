@@ -59,6 +59,8 @@ class TsmlGroupChangeTracker implements GroupChangeTracker
             return;
         }
 
+        self::$originalGroup = null;
+
         try {
             self::$originalGroup = $this->repository->findById($postId);
 
@@ -92,6 +94,7 @@ class TsmlGroupChangeTracker implements GroupChangeTracker
 
             if (!$updatedGroup) {
                 \TsmlForUnity\Plugin::logError('Could not fetch updated group for post ID: ' . $postId);
+                self::$originalGroup = null;
                 return;
             }
 
@@ -116,6 +119,7 @@ class TsmlGroupChangeTracker implements GroupChangeTracker
 
             self::$originalGroup = null;
         } catch (Exception $e) {
+            self::$originalGroup = null;
             \TsmlForUnity\Plugin::logError('Error checking for group changes: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
         }
     }

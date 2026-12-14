@@ -56,6 +56,8 @@ class TsmlPositionChangeTracker implements PositionChangeTracker
             return;
         }
 
+        self::$originalPosition = null;
+
         try {
             self::$originalPosition = $this->repository->findById($postId);
 
@@ -89,6 +91,7 @@ class TsmlPositionChangeTracker implements PositionChangeTracker
 
             if (!$updatedPosition) {
                 \TsmlForUnity\Plugin::logError('Could not fetch updated position for post ID: ' . $postId);
+                self::$originalPosition = null;
                 return;
             }
 
@@ -113,6 +116,7 @@ class TsmlPositionChangeTracker implements PositionChangeTracker
 
             self::$originalPosition = null;
         } catch (Exception $e) {
+            self::$originalPosition = null;
             \TsmlForUnity\Plugin::logError('Error checking for position changes: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
         }
     }
