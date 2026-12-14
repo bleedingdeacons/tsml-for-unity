@@ -179,7 +179,7 @@ tsml-for-unity/
 5. Unity resolves its core tracker services, which now resolve to the TSML implementations.
 6. Unity fires `unity/loaded`; TSML for Unity confirms availability and fires `tsml_for_unity/loaded`.
 
-= Graceful Degradation =
+= Unity Version =
 
 TSML for Unity names the oldest Unity it works with in `Plugin::MINIMUM_UNITY_VERSION`. With anything older it registers nothing and says so in an admin notice, and Unity holds back the plugins that depend on those services.
 
