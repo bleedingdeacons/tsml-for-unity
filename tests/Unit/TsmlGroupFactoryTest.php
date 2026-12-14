@@ -319,13 +319,7 @@ function createMeeting(int $id)
  * @param array $properties Post properties
  * @return object Mock post object
  */
-function groupMockPost(array $properties): object
+function groupMockPost(array $properties): \WP_Post
 {
-    return (object) array_merge([
-        'ID' => 0,
-        'post_title' => '',
-        'post_type' => 'post',
-        'post_status' => 'publish',
-        'post_content' => '',
-    ], $properties);
+    return new \WP_Post($properties);
 }

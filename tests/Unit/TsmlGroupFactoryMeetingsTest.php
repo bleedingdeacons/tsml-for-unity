@@ -30,13 +30,13 @@ covers(\TsmlForUnity\Groups\TsmlGroupFactory::class);
 const GROUP_ID = 42;
 
 beforeEach(function () {
-    Functions\expect('get_post')->andReturn((object) [
+    Functions\expect('get_post')->andReturn(new \WP_Post([
         'ID'          => GROUP_ID,
         'post_title'  => 'Tuesday Group',
         'post_type'   => TsmlGroupFields::POST_TYPE,
         'post_status' => 'publish',
         'post_content' => '',
-    ]);
+    ]));
     Functions\expect('get_post_custom')->andReturn([]);
     Functions\expect('get_permalink')->andReturn('https://example.test/group/42');
 });

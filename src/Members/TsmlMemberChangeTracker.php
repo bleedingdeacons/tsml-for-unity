@@ -14,6 +14,7 @@ use TsmlForUnity\Support\PostTitle;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\Interfaces\MemberChangeTracker;
 use Unity\Members\Interfaces\MemberRepository;
+use WP_Post;
 
 use function add_action;
 use function get_field;
@@ -54,12 +55,10 @@ class TsmlMemberChangeTracker extends AbstractPostChangeTracker implements Membe
      *
      * A move between other statuses is an edit, and a move into auto-draft is
      * only WordPress opening the Add New screen.
-     *
-     * @param \WP_Post $post
      */
-    public function onPostStatusTransition(string $newStatus, string $oldStatus, $post): void
+    public function onPostStatusTransition(string $newStatus, string $oldStatus, WP_Post $post): void
     {
-        if (!is_object($post) || ($post->post_type ?? '') !== TsmlMemberFields::POST_TYPE) {
+        if ($post->post_type !== TsmlMemberFields::POST_TYPE) {
             return;
         }
 

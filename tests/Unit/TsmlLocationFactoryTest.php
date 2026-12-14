@@ -390,13 +390,7 @@ it('handles invalid coordinates', function () {
  * @param array $properties Post properties
  * @return object Mock post object
  */
-function locationMockPost(array $properties): object
+function locationMockPost(array $properties): \WP_Post
 {
-    return (object) array_merge([
-        'ID' => 0,
-        'post_title' => '',
-        'post_type' => 'post',
-        'post_status' => 'publish',
-        'post_content' => '',
-    ], $properties);
+    return new \WP_Post($properties);
 }

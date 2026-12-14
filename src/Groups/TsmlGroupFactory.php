@@ -114,7 +114,7 @@ class TsmlGroupFactory implements GroupFactory
 
         return new TsmlGroup(
             id: $sourceId,
-            title: PostTitle::decode($post->post_title ?? ''),
+            title: PostTitle::decode($post->post_title),
             email: $this->getMetaField($meta, TsmlGroupFields::EMAIL, ''),
             meetings: $meetings,
             link: $link,
@@ -127,7 +127,7 @@ class TsmlGroupFactory implements GroupFactory
             districtId: $this->getDistrictId($meta),
             lastContact: $this->getMetaField($meta, TsmlGroupFields::LAST_CONTACT, null),
             contacts: $contacts,
-            updated: $post->post_modified_gmt ?? ''
+            updated: $post->post_modified_gmt
         );
     }
 
@@ -304,7 +304,7 @@ class TsmlGroupFactory implements GroupFactory
             $context['class'] = __CLASS__;
         }
 
-        $contextStr = empty($context) ? '' : ' ' . json_encode($context);
+        $contextStr = ' ' . json_encode($context);
 
         \TsmlForUnity\Plugin::logError("[TSML Group Factory Error] {$message}{$contextStr}");
     }

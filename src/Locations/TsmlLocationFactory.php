@@ -46,7 +46,7 @@ class TsmlLocationFactory implements LocationFactory
 
         return new TsmlLocation(
             id: $sourceId,
-            name: $post->post_title ?? '',
+            name: $post->post_title,
             address: $this->getMetaField($meta, TsmlLocationFields::ADDRESS, ''),
             city: $this->getMetaField($meta, TsmlLocationFields::CITY, ''),
             state: $this->getMetaField($meta, TsmlLocationFields::STATE, ''),
@@ -59,7 +59,7 @@ class TsmlLocationFactory implements LocationFactory
             longitude: $this->parseFloat($this->getMetaField($meta, TsmlLocationFields::LONGITUDE, null)),
             timezone: $this->getMetaField($meta, TsmlLocationFields::TIMEZONE, ''),
             meetingIds: $meetingIds,
-            updated: $post->post_modified_gmt ?? ''
+            updated: $post->post_modified_gmt
         );
     }
 
@@ -202,7 +202,7 @@ class TsmlLocationFactory implements LocationFactory
             $context['class'] = __CLASS__;
         }
 
-        $contextStr = empty($context) ? '' : ' ' . json_encode($context);
+        $contextStr = ' ' . json_encode($context);
 
         \TsmlForUnity\Plugin::logError("[TSML Location Factory Error] {$message}{$contextStr}");
     }

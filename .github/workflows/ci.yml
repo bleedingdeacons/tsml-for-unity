@@ -276,9 +276,8 @@ jobs:
 
       - name: PHPStan
         # A gate. phpstan.neon.dist is committed so CI actually has a config
-        # — it previously ran with none at all, analysing nothing. Existing
-        # findings are grandfathered in phpstan-baseline.neon, so this fails
-        # only on new ones.
+        # — it previously ran with none at all, analysing nothing. There is no
+        # baseline: every finding fails this.
         run: composer phpstan
 
       - name: PHPStan badge is resolvable

@@ -61,7 +61,7 @@ function flagAsNewMember(int $postId): void
     test()->tracker->onPostStatusTransition(
         'publish',
         'auto-draft',
-        (object) ['ID' => $postId, 'post_type' => TsmlMemberFields::POST_TYPE]
+        new \WP_Post(['ID' => $postId, 'post_type' => TsmlMemberFields::POST_TYPE])
     );
 }
 
@@ -262,7 +262,7 @@ function newMemberIds(): array
 }
 
 test('transition from auto draft to publish flags the post', function () {
-    $post = (object) ['ID' => 314, 'post_type' => TsmlMemberFields::POST_TYPE];
+    $post = new \WP_Post(['ID' => 314, 'post_type' => TsmlMemberFields::POST_TYPE]);
 
     $this->tracker->onPostStatusTransition('publish', 'auto-draft', $post);
 
@@ -271,7 +271,7 @@ test('transition from auto draft to publish flags the post', function () {
 
 test('transition from auto draft to draft also flags the post', function () {
     // "Save Draft" on a brand-new Add New form is still a creation.
-    $post = (object) ['ID' => 315, 'post_type' => TsmlMemberFields::POST_TYPE];
+    $post = new \WP_Post(['ID' => 315, 'post_type' => TsmlMemberFields::POST_TYPE]);
 
     $this->tracker->onPostStatusTransition('draft', 'auto-draft', $post);
 
@@ -281,7 +281,7 @@ test('transition from auto draft to draft also flags the post', function () {
 test('transition between two live statuses does not flag the post', function () {
     // Editing an existing member and changing draft → publish is a
     // status change, not a creation.
-    $post = (object) ['ID' => 316, 'post_type' => TsmlMemberFields::POST_TYPE];
+    $post = new \WP_Post(['ID' => 316, 'post_type' => TsmlMemberFields::POST_TYPE]);
 
     $this->tracker->onPostStatusTransition('publish', 'draft', $post);
 
@@ -292,7 +292,7 @@ test('transition into auto draft does not flag the post', function () {
     // The new → auto-draft transition fires when WordPress creates
     // the scaffolding row on /post-new.php load. No fields will be
     // saved for that, so it must not be flagged as a creation.
-    $post = (object) ['ID' => 317, 'post_type' => TsmlMemberFields::POST_TYPE];
+    $post = new \WP_Post(['ID' => 317, 'post_type' => TsmlMemberFields::POST_TYPE]);
 
     $this->tracker->onPostStatusTransition('auto-draft', 'new', $post);
 
@@ -302,7 +302,7 @@ test('transition into auto draft does not flag the post', function () {
 test('transition for non member post types is ignored', function () {
     // Posts, pages, and other CPTs share transition_post_status; we
     // must not touch the flag map for them.
-    $post = (object) ['ID' => 318, 'post_type' => 'post'];
+    $post = new \WP_Post(['ID' => 318, 'post_type' => 'post']);
 
     $this->tracker->onPostStatusTransition('publish', 'auto-draft', $post);
 
