@@ -70,12 +70,16 @@ final class FakeWpdb
             $args = $args[0];
         }
 
-        foreach ($args as $arg) {
-            $replacement = is_int($arg) || is_float($arg) ? (string) $arg : "'" . $arg . "'";
-            $query = preg_replace('/%[sdf]/', $replacement, $query, 1) ?? $query;
-        }
+        // In one pass, so a value holding a placeholder is not itself filled in.
+        return (string) preg_replace_callback('/%[sdf]/', static function (array $match) use (&$args): string {
+            if ($args === []) {
+                return $match[0];
+            }
 
-        return $query;
+            $arg = array_shift($args);
+
+            return is_int($arg) || is_float($arg) ? (string) $arg : "'" . $arg . "'";
+        }, $query);
     }
 
     public function get_row(string $query, $output = null): ?array

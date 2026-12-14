@@ -740,11 +740,9 @@ class Plugin
             $container->register(
                 IntergroupMeetingGroupAttendanceRepository::class,
                 function (ContainerInterface $container) {
-                    $attendanceFactory = $container->has(IntergroupMeetingGroupAttendanceFactory::class)
-                        ? $container->get(IntergroupMeetingGroupAttendanceFactory::class)
-                        : null;
-
-                    return new TsmlIntergroupMeetingGroupAttendanceRepository($attendanceFactory);
+                    return new TsmlIntergroupMeetingGroupAttendanceRepository(
+                        $container->get(IntergroupMeetingGroupAttendanceFactory::class)
+                    );
                 }
             );
         }
@@ -763,11 +761,9 @@ class Plugin
             $container->register(
                 IntergroupMeetingOfficerAttendanceRepository::class,
                 function (ContainerInterface $container) {
-                    $attendanceFactory = $container->has(IntergroupMeetingOfficerAttendanceFactory::class)
-                        ? $container->get(IntergroupMeetingOfficerAttendanceFactory::class)
-                        : null;
-
-                    return new TsmlIntergroupMeetingOfficerAttendanceRepository($attendanceFactory);
+                    return new TsmlIntergroupMeetingOfficerAttendanceRepository(
+                        $container->get(IntergroupMeetingOfficerAttendanceFactory::class)
+                    );
                 }
             );
         }
