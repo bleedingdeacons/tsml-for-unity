@@ -174,14 +174,14 @@ tsml-for-unity/
 
 1. Unity loads on `plugins_loaded` (priority 10) and fires `unity/register_services`.
 2. TSML for Unity listens on `unity/register_services` and calls `Plugin::registerWithUnity($container)`.
-3. If Unity is at least `Plugin::MINIMUM_UNITY_VERSION`, `registerWithUnity` registers every concrete factory, repository, change tracker, and view factory into Unity's container.
+3. If Unity is at least `UnityVersion::MINIMUM`, `registerWithUnity` registers every concrete factory, repository, change tracker, and view factory into Unity's container.
 4. Field constants are stored in Unity's `Configuration` service so other code can look up field names by interface class.
 5. Unity resolves its core tracker services, which now resolve to the TSML implementations.
 6. Unity fires `unity/loaded`; TSML for Unity confirms availability and fires `tsml_for_unity/loaded`.
 
 = Unity Version =
 
-TSML for Unity names the oldest Unity it works with in `Plugin::MINIMUM_UNITY_VERSION`. With anything older it registers nothing and says so in an admin notice, and Unity holds back the plugins that depend on those services.
+TSML for Unity names the oldest Unity it works with in `UnityVersion::MINIMUM`. With anything older it registers nothing and says so in an admin notice, and Unity holds back the plugins that depend on those services.
 
 == Custom Database Tables ==
 

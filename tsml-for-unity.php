@@ -61,7 +61,7 @@ spl_autoload_register(function ($class) {
 // Initialize the plugin after Unity is fully loaded
 add_action('unity/loaded', function ($container) {
     try {
-        if (!\TsmlForUnity\Plugin::unityIsAvailable()) {
+        if (!\TsmlForUnity\UnityVersion::isAvailable()) {
             return;
         }
 
@@ -125,14 +125,14 @@ add_action('plugins_loaded', function () {
 
 // Show admin notice if Unity is not available, or too old
 add_action('plugins_loaded', function () {
-    if (!\TsmlForUnity\Plugin::unityIsAvailable()) {
+    if (!\TsmlForUnity\UnityVersion::isAvailable()) {
         add_action('admin_notices', function () {
             echo '<div class="notice notice-error"><p>';
             echo '<strong>' . esc_html__('TSML for Unity', 'tsml-for-unity') . ':</strong> ';
             echo esc_html(sprintf(
                 /* translators: %s: version number */
                 __('This plugin requires version %s or later of the Unity plugin to be installed and activated.', 'tsml-for-unity'),
-                \TsmlForUnity\Plugin::MINIMUM_UNITY_VERSION
+                \TsmlForUnity\UnityVersion::MINIMUM
             ));
             echo '</p></div>';
         });
@@ -144,10 +144,10 @@ add_action('unity/register_services', function ($container) {
     try {
         // Unity reports the services left unregistered, and holds back the
         // plugins that depend on them.
-        if (!\TsmlForUnity\Plugin::unityIsAvailable()) {
+        if (!\TsmlForUnity\UnityVersion::isAvailable()) {
             \TsmlForUnity\Plugin::logError('Not registered: this plugin needs a newer Unity', [
                 'unity' => defined('UNITY_VERSION') ? UNITY_VERSION : 'unknown',
-                'minimum' => \TsmlForUnity\Plugin::MINIMUM_UNITY_VERSION,
+                'minimum' => \TsmlForUnity\UnityVersion::MINIMUM,
             ]);
             return;
         }
@@ -166,13 +166,13 @@ add_action('unity/register_services', function ($container) {
 
 // Plugin activation hook
 register_activation_hook(__FILE__, function () {
-    if (!\TsmlForUnity\Plugin::unityIsAvailable()) {
+    if (!\TsmlForUnity\UnityVersion::isAvailable()) {
         deactivate_plugins(plugin_basename(__FILE__));
         wp_die(
             esc_html(sprintf(
                 /* translators: %s: version number */
                 __('TSML for Unity requires version %s or later of the Unity plugin to be installed and activated.', 'tsml-for-unity'),
-                \TsmlForUnity\Plugin::MINIMUM_UNITY_VERSION
+                \TsmlForUnity\UnityVersion::MINIMUM
             )),
             esc_html__('Plugin Activation Error', 'tsml-for-unity'),
             ['back_link' => true]
