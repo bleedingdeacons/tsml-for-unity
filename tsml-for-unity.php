@@ -4,7 +4,7 @@
  * Plugin Name: TSML for Unity
  * Plugin URI: https://github.com/bleedingdeacons/tsml-for-unity
  * Description: Integrates 12 Step Meeting List (TSML) with the Unity plugin, providing meeting, group & location support.
- * Version: 3.1.1
+ * Version: 2.500.0
  * Requires at least: 6.0
  * Requires PHP: 8.6
  * Requires Plugins: unity
