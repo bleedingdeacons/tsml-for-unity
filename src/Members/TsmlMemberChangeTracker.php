@@ -47,7 +47,6 @@ class TsmlMemberChangeTracker extends AbstractPostChangeTracker implements Membe
         add_action('transition_post_status', [$this, 'onPostStatusTransition'], 10, 3);
 
         parent::__construct();
-        $this->watchRemoval();
     }
 
     /**

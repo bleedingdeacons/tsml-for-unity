@@ -248,7 +248,7 @@ test('binning and deleting are each announced with the record', function (string
         ["unity/{$type}_deleted", 7, $record],
         ["unity/{$type}_deleted", 7, $record],
     ]);
-})->with(['group', 'intergroup_meeting', 'member']);
+})->with(TRACKED_TYPES);
 
 test('a removal is announced even when the record cannot be read', function (string $type) {
     $lifecycle = trackType($type, trackedRecord($type, 7, 'Old Name'));
@@ -257,18 +257,18 @@ test('a removal is announced even when the record cannot be read', function (str
     $lifecycle->delete(7, TRACKED_POST_TYPES[$type]);
 
     expect($lifecycle->announced)->toBe([["unity/{$type}_deleted", 7, null]]);
-})->with(['group', 'intergroup_meeting', 'member']);
+})->with(TRACKED_TYPES);
 
-test('a group made private is announced as hidden before it is saved', function () {
-    $old = trackedRecord('group', 7, 'Old Name');
-    $lifecycle = trackType('group', $old);
+test('a record made private is announced as hidden before it is saved', function (string $type) {
+    $old = trackedRecord($type, 7, 'Old Name');
+    $lifecycle = trackType($type, $old);
 
-    $lifecycle->submit(7, TsmlGroupFields::POST_TYPE, static function (): void {
+    $lifecycle->submit(7, TRACKED_POST_TYPES[$type], static function (): void {
     }, 'publish', 'private');
 
     expect($lifecycle->announced)->toBe([
-        ['unity/group_hidden', 7, $old],
-        ['unity/group_before_save', 7, $old],
-        ['unity/group_changed', 7, $old, $old],
+        ["unity/{$type}_hidden", 7, $old],
+        ["unity/{$type}_before_save", 7, $old],
+        ["unity/{$type}_changed", 7, $old, $old],
     ]);
-});
+})->with(TRACKED_TYPES);

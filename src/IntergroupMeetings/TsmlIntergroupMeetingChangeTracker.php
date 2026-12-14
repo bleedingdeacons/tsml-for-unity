@@ -24,7 +24,6 @@ class TsmlIntergroupMeetingChangeTracker extends AbstractPostChangeTracker imple
     public function __construct(private readonly IntergroupMeetingRepository $repository)
     {
         parent::__construct();
-        $this->watchRemoval();
     }
 
     /** Unity's name for {@see captureOriginal()}. */
