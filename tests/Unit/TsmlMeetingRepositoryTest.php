@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TsmlForUnity\Tests\Unit;
 
+use BleedingDeacons\WpMocks\WpState;
 use Brain\Monkey\Functions;
 use TsmlForUnity\Meetings\TsmlMeetingFields;
 use TsmlForUnity\Meetings\TsmlMeetingRepository;
@@ -44,9 +45,15 @@ function meetingRepositoryPost(int $id = 1, string $type = TsmlMeetingFields::PO
     ]);
 }
 
-/** Stub get_posts(), capturing the arguments it was called with. */
+/** Stub get_posts(), capturing its arguments, with $posts there for get_post() too. */
 function meetingRepositoryStubGetPosts(array $posts): void
 {
+    foreach ($posts as $post) {
+        if ($post instanceof WP_Post) {
+            WpState::$posts[$post->ID] = $post;
+        }
+    }
+
     Functions\expect('get_posts')->andReturnUsing(function (array $args) use ($posts): array {
         test()->capturedArgs = $args;
 
@@ -119,9 +126,10 @@ it('caches nothing of its own', function () {
     // object cache made entries outlive the request. Caching now lives in
     // Unity's CachingMeetingRepository, which wraps this one and is
     // cleared by PostTypeCacheInvalidator.
-    Functions\expect('get_post')->twice()->andReturn(meetingRepositoryPost(7));
+    Functions\expect('get_post')->andReturn(meetingRepositoryPost(7));
     stubPostMeta();
-    $this->factory->method('createFromSource')->willReturn(repositoryMeeting());
+    $this->factory->expects($this->exactly(2))
+        ->method('createFromSource')->willReturn(repositoryMeeting());
 
     $this->repository->findById(7);
     $this->repository->findById(7);

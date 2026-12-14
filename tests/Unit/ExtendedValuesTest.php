@@ -14,17 +14,21 @@ use TsmlForUnity\Committees\TsmlCommitteeFields;
 use TsmlForUnity\Committees\TsmlCommitteeRepository;
 use TsmlForUnity\ExtendedValues\ExtendedValueMeta;
 use TsmlForUnity\Groups\TsmlGroup;
+use TsmlForUnity\Groups\TsmlGroupFields;
 use TsmlForUnity\Groups\TsmlGroupRepository;
 use TsmlForUnity\IntergroupMeetings\TsmlIntergroupMeeting;
 use TsmlForUnity\IntergroupMeetings\TsmlIntergroupMeetingFields;
 use TsmlForUnity\IntergroupMeetings\TsmlIntergroupMeetingRepository;
 use TsmlForUnity\Locations\TsmlLocation;
+use TsmlForUnity\Locations\TsmlLocationFields;
 use TsmlForUnity\Locations\TsmlLocationRepository;
 use TsmlForUnity\Meetings\TsmlMeeting;
+use TsmlForUnity\Meetings\TsmlMeetingFields;
 use TsmlForUnity\Meetings\TsmlMeetingRepository;
 use TsmlForUnity\Members\TsmlMember;
 use TsmlForUnity\Members\TsmlMemberFields;
 use TsmlForUnity\Positions\TsmlPosition;
+use TsmlForUnity\Positions\TsmlPositionFields;
 use TsmlForUnity\Positions\TsmlPositionRepository;
 use Unity\Core\Interfaces\KeyValueStoreInterface;
 use Unity\Core\Interfaces\ValueLookup;
@@ -199,6 +203,18 @@ function lookupRepository(Closure $mockFactory, string $which, array $ids, ?arra
 
     Functions\expect('get_posts')->andReturnUsing($capture);
 
+    $postType = match ($which) {
+        'group' => TsmlGroupFields::POST_TYPE,
+        'position' => TsmlPositionFields::POST_TYPE,
+        'location' => TsmlLocationFields::POST_TYPE,
+        'meeting' => TsmlMeetingFields::POST_TYPE,
+        'intergroup meeting' => TsmlIntergroupMeetingFields::POST_TYPE,
+    };
+
+    foreach ($ids as $id) {
+        WpState::$posts[$id] = new WP_Post(['ID' => $id, 'post_type' => $postType]);
+    }
+
     return match ($which) {
         'group' => new TsmlGroupRepository($mockFactory(
             GroupFactory::class,
@@ -216,19 +232,10 @@ function lookupRepository(Closure $mockFactory, string $which, array $ids, ?arra
             MeetingFactory::class,
             static fn (array $source) => new MeetingStub(id: (int) $source['id']),
         )),
-        'intergroup meeting' => (static function () use ($mockFactory, $ids): TsmlIntergroupMeetingRepository {
-            foreach ($ids as $id) {
-                WpState::$posts[$id] = new WP_Post([
-                    'ID' => $id,
-                    'post_type' => TsmlIntergroupMeetingFields::POST_TYPE,
-                ]);
-            }
-
-            return new TsmlIntergroupMeetingRepository($mockFactory(
-                IntergroupMeetingFactory::class,
-                static fn (int $id) => new TsmlIntergroupMeeting(id: $id),
-            ));
-        })(),
+        'intergroup meeting' => new TsmlIntergroupMeetingRepository($mockFactory(
+            IntergroupMeetingFactory::class,
+            static fn (int $id) => new TsmlIntergroupMeeting(id: $id),
+        )),
     };
 }
 
