@@ -240,14 +240,8 @@ test('a failed delete is reported', function () {
     expect($this->repository->delete(5))->toBeFalse();
 });
 
-test('delete by meeting and member scopes to both', function () {
-    expect($this->repository->deleteByIntergroupMeetingAndMember(42, 7))->toBeTrue();
-
-    expect($this->wpdb->deletes[0][1])->toBe(['intergroup_meeting_id' => 42, 'member_id' => 7]);
-});
-
 test('delete by meeting and group scopes to both', function () {
-    expect($this->repository->deleteByIntergroupMeetingAndGroup(42, 10))->toBeTrue();
+    expect($this->repository->deleteFor(42, 10))->toBeTrue();
 
     expect($this->wpdb->deletes[0][1])->toBe(['intergroup_meeting_id' => 42, 'group_id' => 10]);
 });
@@ -255,20 +249,19 @@ test('delete by meeting and group scopes to both', function () {
 test('a failed scoped delete is reported', function () {
     $this->wpdb->deleteResult = false;
 
-    expect($this->repository->deleteByIntergroupMeetingAndMember(42, 7))->toBeFalse()
-        ->and($this->repository->deleteByIntergroupMeetingAndGroup(42, 10))->toBeFalse();
+    expect($this->repository->deleteFor(42, 10))->toBeFalse();
 });
 
-// ─── existsForMeetingAndGroup ───────────────────────────────────
+// ─── existsFor ───────────────────────────────────
 test('exists is true when the count is positive', function () {
     $this->wpdb->var = '1';
 
-    expect($this->repository->existsForMeetingAndGroup(42, 10))->toBeTrue()
+    expect($this->repository->existsFor(42, 10))->toBeTrue()
         ->and($this->wpdb->lastQuery())->toContain('intergroup_meeting_id = 42 AND group_id = 10');
 });
 
 test('exists is false when nothing matches', function () {
     $this->wpdb->var = '0';
 
-    expect($this->repository->existsForMeetingAndGroup(42, 10))->toBeFalse();
+    expect($this->repository->existsFor(42, 10))->toBeFalse();
 });
