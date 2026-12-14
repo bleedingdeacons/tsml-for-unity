@@ -61,7 +61,7 @@ class TsmlMemberFactory implements MemberFactory
         // Use post_modified_gmt (UTC) rather than post_modified (site-local
         // timezone) so the REST API's formatUpdatedTimestamp is accurate.
         $post = get_post($id);
-        $updated = ($post && isset($post->post_modified_gmt)) ? $post->post_modified_gmt : '';
+        $updated = $post ? $post->post_modified_gmt : '';
 
         // The landline decides the preferred contact, so read it before
         // building the member rather than inline in the argument list.

@@ -59,7 +59,7 @@ class TsmlPositionFactory implements PositionFactory
             (string) $acfData[TsmlPositionFields::SHORT_DESCRIPTION],
             (string) $acfData[TsmlPositionFields::SUMMARY],
             $link,
-            $post->post_modified_gmt ?? ''
+            $post->post_modified_gmt
         );
     }
 

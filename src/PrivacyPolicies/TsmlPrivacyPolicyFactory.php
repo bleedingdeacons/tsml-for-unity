@@ -34,14 +34,12 @@ class TsmlPrivacyPolicyFactory implements PrivacyPolicyFactory
         // post_title is the source of truth for the title field. Decode
         // any HTML entities that wp_insert_post may have introduced so
         // callers see the original characters they wrote.
-        $title = ($post && isset($post->post_title))
-            ? PostTitle::decode($post->post_title)
-            : '';
+        $title = $post ? PostTitle::decode($post->post_title) : '';
 
         // Use post_modified_gmt (UTC) rather than post_modified (site-local
         // timezone) so the value is safe to expose via REST and to compare
         // across sites — matches the convention in TsmlMemberFactory.
-        $updated = ($post && isset($post->post_modified_gmt)) ? $post->post_modified_gmt : '';
+        $updated = $post ? $post->post_modified_gmt : '';
 
         $policy = (string) (get_field(TsmlPrivacyPolicyFields::FIELD_POLICY, $id) ?? '');
         $version = (string) (get_field(TsmlPrivacyPolicyFields::FIELD_VERSION, $id) ?? '');

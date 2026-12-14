@@ -629,7 +629,7 @@ class TsmlMeetingFactory implements MeetingFactory
             $context['method'] = __METHOD__;
         }
 
-        $contextStr = empty($context) ? '' : ' ' . wp_json_encode($context);
+        $contextStr = ' ' . wp_json_encode($context);
 
         \TsmlForUnity\Plugin::logError("[TSML Meeting Factory Error] {$message}{$contextStr}");
     }

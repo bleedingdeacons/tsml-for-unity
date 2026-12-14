@@ -78,7 +78,7 @@ class TsmlIntergroupMeetingFactory implements IntergroupMeetingFactory
         $post = get_post($id);
         // Use post_modified_gmt (UTC) rather than post_modified (site-local
         // timezone) so the REST API's formatUpdatedTimestamp is accurate.
-        $updated = ($post && isset($post->post_modified_gmt)) ? $post->post_modified_gmt : '';
+        $updated = $post ? $post->post_modified_gmt : '';
 
         return new TsmlIntergroupMeeting(
             $id,
