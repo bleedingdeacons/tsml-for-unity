@@ -143,6 +143,21 @@ class Plugin
 
 
     /**
+     * A service that can be done without, or null when nothing provides it.
+     *
+     * Only for what a constructor accepts null for. Anything else is asked
+     * for with get(), which names what is missing.
+     *
+     * @template T of object
+     * @param class-string<T> $id
+     * @return T|null
+     */
+    private static function resolveOptional(ContainerInterface $container, string $id): ?object
+    {
+        return $container->has($id) ? $container->get($id) : null;
+    }
+
+    /**
      * Hook every cache this plugin registered to WordPress's post and meta
      * actions.
      *
@@ -172,11 +187,7 @@ class Plugin
      */
     public static function registerMemberCacheInvalidator(ContainerInterface $container): void
     {
-        if (!$container->has(MemberRepository::class)) {
-            return;
-        }
-
-        $repository = $container->get(MemberRepository::class);
+        $repository = self::resolveOptional($container, MemberRepository::class);
 
         if (!$repository instanceof CachingMemberRepository) {
             return;
@@ -198,11 +209,7 @@ class Plugin
      */
     public static function registerMeetingCacheInvalidator(ContainerInterface $container): void
     {
-        if (!$container->has(MeetingRepository::class)) {
-            return;
-        }
-
-        $repository = $container->get(MeetingRepository::class);
+        $repository = self::resolveOptional($container, MeetingRepository::class);
 
         if (!$repository instanceof CachingMeetingRepository) {
             return;
@@ -269,14 +276,10 @@ class Plugin
         $container->register(
             MeetingFactory::class,
             function (ContainerInterface $container) {
-                $contactFactory = $container->has(ContactFactory::class)
-                    ? $container->get(ContactFactory::class)
-                    : null;
-                $locationRepository = $container->has(LocationRepository::class)
-                    ? $container->get(LocationRepository::class)
-                    : null;
-
-                return new TsmlMeetingFactory($contactFactory, $locationRepository);
+                return new TsmlMeetingFactory(
+                    self::resolveOptional($container, ContactFactory::class),
+                    self::resolveOptional($container, LocationRepository::class)
+                );
             }
         );
 
@@ -292,12 +295,9 @@ class Plugin
             MeetingRepository::class,
             function (ContainerInterface $container) {
                 $repository = new TsmlMeetingRepository($container->get(MeetingFactory::class));
+                $cache = self::resolveOptional($container, Cache::class);
 
-                if (!$container->has(Cache::class)) {
-                    return $repository;
-                }
-
-                return new CachingMeetingRepository($repository, $container->get(Cache::class));
+                return $cache === null ? $repository : new CachingMeetingRepository($repository, $cache);
             }
         );
 
@@ -309,15 +309,10 @@ class Plugin
         $container->register(
             GroupFactory::class,
             function (ContainerInterface $container) {
-                $contactFactory = $container->has(ContactFactory::class)
-                    ? $container->get(ContactFactory::class)
-                    : null;
-
-                $meetingRepository = $container->has(MeetingRepository::class)
-                    ? $container->get(MeetingRepository::class)
-                    : null;
-
-                return new TsmlGroupFactory($contactFactory, $meetingRepository);
+                return new TsmlGroupFactory(
+                    self::resolveOptional($container, ContactFactory::class),
+                    self::resolveOptional($container, MeetingRepository::class)
+                );
             }
         );
 
@@ -333,11 +328,7 @@ class Plugin
         $container->register(
             GroupChangeTracker::class,
             function (ContainerInterface $container) {
-                $groupRepository = $container->has(GroupRepository::class)
-                    ? $container->get(GroupRepository::class)
-                    : null;
-
-                return new TsmlGroupChangeTracker($groupRepository);
+                return new TsmlGroupChangeTracker($container->get(GroupRepository::class));
             }
         );
 
@@ -366,12 +357,9 @@ class Plugin
             MemberRepository::class,
             function (ContainerInterface $container) {
                 $repository = new TsmlMemberRepository($container->get(MemberFactory::class));
+                $cache = self::resolveOptional($container, Cache::class);
 
-                if (!$container->has(Cache::class)) {
-                    return $repository;
-                }
-
-                return new CachingMemberRepository($repository, $container->get(Cache::class));
+                return $cache === null ? $repository : new CachingMemberRepository($repository, $cache);
             }
         );
 
@@ -379,11 +367,7 @@ class Plugin
         $container->register(
             MemberChangeTracker::class,
             function (ContainerInterface $container) {
-                $memberRepository = $container->has(MemberRepository::class)
-                    ? $container->get(MemberRepository::class)
-                    : null;
-
-                return new TsmlMemberChangeTracker($memberRepository);
+                return new TsmlMemberChangeTracker($container->get(MemberRepository::class));
             }
         );
 
@@ -421,11 +405,7 @@ class Plugin
         $container->register(
             PositionChangeTracker::class,
             function (ContainerInterface $container) {
-                $positionRepository = $container->has(PositionRepository::class)
-                    ? $container->get(PositionRepository::class)
-                    : null;
-
-                return new TsmlPositionChangeTracker($positionRepository);
+                return new TsmlPositionChangeTracker($container->get(PositionRepository::class));
             }
         );
 
@@ -433,15 +413,10 @@ class Plugin
         $container->register(
             PositionViewFactory::class,
             function (ContainerInterface $container) {
-                $positionRepository = $container->has(PositionRepository::class)
-                    ? $container->get(PositionRepository::class)
-                    : null;
-
-                $memberRepository = $container->has(MemberRepository::class)
-                    ? $container->get(MemberRepository::class)
-                    : null;
-
-                return new TsmlPositionViewFactory($positionRepository, $memberRepository);
+                return new TsmlPositionViewFactory(
+                    $container->get(PositionRepository::class),
+                    $container->get(MemberRepository::class)
+                );
             }
         );
 
@@ -520,11 +495,7 @@ class Plugin
         $container->register(
             IntergroupMeetingChangeTracker::class,
             function (ContainerInterface $container) {
-                $intergroupMeetingRepository = $container->has(IntergroupMeetingRepository::class)
-                    ? $container->get(IntergroupMeetingRepository::class)
-                    : null;
-
-                return new TsmlIntergroupMeetingChangeTracker($intergroupMeetingRepository);
+                return new TsmlIntergroupMeetingChangeTracker($container->get(IntergroupMeetingRepository::class));
             }
         );
 
@@ -581,22 +552,10 @@ class Plugin
         $container->register(
             MemberViewFactory::class,
             function (ContainerInterface $container) {
-                $memberRepository = $container->has(MemberRepository::class)
-                    ? $container->get(MemberRepository::class)
-                    : null;
-
-                $groupRepository = $container->has(GroupRepository::class)
-                    ? $container->get(GroupRepository::class)
-                    : null;
-
-                $positionRepository = $container->has(PositionRepository::class)
-                    ? $container->get(PositionRepository::class)
-                    : null;
-
                 return new TsmlMemberViewFactory(
-                    $memberRepository,
-                    $groupRepository,
-                    $positionRepository
+                    $container->get(MemberRepository::class),
+                    $container->get(GroupRepository::class),
+                    $container->get(PositionRepository::class)
                 );
             }
         );
