@@ -233,7 +233,7 @@ test('delete removes the row by id', function () {
 });
 
 test('delete by meeting and officer scopes to both', function () {
-    expect($this->repository->deleteByIntergroupMeetingAndOfficer(42, 9))->toBeTrue();
+    expect($this->repository->deleteFor(42, 9))->toBeTrue();
 
     expect($this->wpdb->deletes[0][1])->toBe(['intergroup_meeting_id' => 42, 'officer_id' => 9]);
 });
@@ -242,19 +242,19 @@ test('a failed delete is reported', function () {
     $this->wpdb->deleteResult = false;
 
     expect($this->repository->delete(5))->toBeFalse()
-        ->and($this->repository->deleteByIntergroupMeetingAndOfficer(42, 9))->toBeFalse();
+        ->and($this->repository->deleteFor(42, 9))->toBeFalse();
 });
 
-// ─── existsForMeetingAndOfficer ─────────────────────────────────
+// ─── existsFor ─────────────────────────────────
 test('exists is true when the count is positive', function () {
     $this->wpdb->var = '1';
 
-    expect($this->repository->existsForMeetingAndOfficer(42, 9))->toBeTrue()
+    expect($this->repository->existsFor(42, 9))->toBeTrue()
         ->and($this->wpdb->lastQuery())->toContain('intergroup_meeting_id = 42 AND officer_id = 9');
 });
 
 test('exists is false when nothing matches', function () {
     $this->wpdb->var = '0';
 
-    expect($this->repository->existsForMeetingAndOfficer(42, 9))->toBeFalse();
+    expect($this->repository->existsFor(42, 9))->toBeFalse();
 });

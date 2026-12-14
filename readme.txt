@@ -99,6 +99,8 @@ tsml-for-unity/
 │   │   ├── TsmlGroupView.php
 │   │   └── TsmlGroupViewFactory.php
 │   ├── IntergroupMeetings/
+│   │   ├── AbstractAttendanceRepository.php
+│   │   ├── AbstractAttendanceTable.php
 │   │   ├── TsmlIntergroupMeeting.php
 │   │   ├── TsmlIntergroupMeetingFactory.php
 │   │   ├── TsmlIntergroupMeetingFields.php

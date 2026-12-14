@@ -43,6 +43,12 @@ final class FakeWpdb
     /** Return value handed back by delete(); false simulates a failure. */
     public mixed $deleteResult = 1;
 
+    /** Return value handed back by query(); false simulates a failure. */
+    public int|bool $queryResult = 1;
+
+    /** How many times prepare() was called. */
+    public int $prepares = 0;
+
     /** Id reported after an insert. */
     public int $insert_id = 123;
 
@@ -57,17 +63,23 @@ final class FakeWpdb
 
     public function prepare(string $query, ...$args): string
     {
+        $this->prepares++;
+
         // Flatten a single array argument, matching how callers spread values.
         if (count($args) === 1 && is_array($args[0])) {
             $args = $args[0];
         }
 
-        foreach ($args as $arg) {
-            $replacement = is_int($arg) || is_float($arg) ? (string) $arg : "'" . $arg . "'";
-            $query = preg_replace('/%[sdf]/', $replacement, $query, 1) ?? $query;
-        }
+        // In one pass, so a value holding a placeholder is not itself filled in.
+        return (string) preg_replace_callback('/%[sdf]/', static function (array $match) use (&$args): string {
+            if ($args === []) {
+                return $match[0];
+            }
 
-        return $query;
+            $arg = array_shift($args);
+
+            return is_int($arg) || is_float($arg) ? (string) $arg : "'" . $arg . "'";
+        }, $query);
     }
 
     public function get_row(string $query, $output = null): ?array
@@ -91,11 +103,11 @@ final class FakeWpdb
         return $this->var;
     }
 
-    public function query(string $query): int
+    public function query(string $query): int|bool
     {
         $this->queries[] = $query;
 
-        return 1;
+        return $this->queryResult;
     }
 
     public function insert(string $table, array $data, $formats = null): mixed
