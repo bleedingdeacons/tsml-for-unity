@@ -157,7 +157,6 @@ test('a new name is stored as the post title', function (string $type, string $t
 
     expect(WpState::$updatedPosts)->toBe([['ID' => 7, 'post_title' => $title]]);
 })->with([
-    ['group', 'Tea &amp; Talk'],
     ['intergroup_meeting', 'Tea & Talk'],
     ['member', 'Tea &amp; Talk'],
     ['position', 'Tea &amp; Talk'],

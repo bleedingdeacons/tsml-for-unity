@@ -90,15 +90,7 @@ abstract class AbstractPostChangeTracker
             return;
         }
 
-        $this->original = null;
-
-        try {
-            $this->original = $this->find($postId);
-            $this->log('read before saving', $postId);
-            $this->announce('before_save', $postId, $this->original);
-        } catch (Exception $e) {
-            $this->logFailure('reading the original', $postId, $e);
-        }
+        $this->original = $this->readOriginal($postId);
     }
 
     /** Compare the record with how it was, now that ACF has written every field. */
@@ -117,6 +109,46 @@ abstract class AbstractPostChangeTracker
             return;
         }
 
+        $this->compare($postId, $original);
+    }
+
+    /**
+     * Read a record that is about to be saved, and announce it.
+     *
+     * @return TRecord|null
+     */
+    protected function readOriginal(int $postId): ?object
+    {
+        $original = null;
+
+        try {
+            $original = $this->findOriginal($postId);
+            $this->log('read before saving', $postId);
+            $this->announce('before_save', $postId, $original);
+        } catch (Exception $e) {
+            $this->logFailure('reading the original', $postId, $e);
+        }
+
+        return $original;
+    }
+
+    /**
+     * The record as it was before the save began.
+     *
+     * @return TRecord|null
+     */
+    protected function findOriginal(int $postId): ?object
+    {
+        return $this->find($postId);
+    }
+
+    /**
+     * Compare a saved record with how it was, and announce the save.
+     *
+     * @param TRecord $original
+     */
+    protected function compare(int $postId, object $original): void
+    {
         try {
             $updated = $this->find($postId);
 
@@ -232,7 +264,7 @@ abstract class AbstractPostChangeTracker
         }
     }
 
-    private function logFailure(string $doing, int $postId, Exception $e): void
+    protected function logFailure(string $doing, int $postId, Exception $e): void
     {
         Plugin::logError(
             "{$this->hookPrefix()} {$postId}: failed while {$doing}: {$e->getMessage()}",
