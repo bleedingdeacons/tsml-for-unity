@@ -26,8 +26,6 @@ class TsmlGroupChangeTracker extends AbstractPostChangeTracker implements GroupC
     public function __construct(private readonly GroupRepository $repository)
     {
         parent::__construct();
-        $this->watchRemoval();
-        $this->watchHiding();
     }
 
     /** Unity's name for {@see captureOriginal()}. */

@@ -51,6 +51,12 @@ abstract class AbstractPostChangeTracker
     {
         add_action('acf/save_post', [$this, 'captureOriginal'], 1);
         add_action('acf/save_post', [$this, 'checkForChanges'], 20);
+
+        // before_delete_post rather than deleted_post, while the record is still there to read.
+        add_action('before_delete_post', [$this, 'onDeleted'], 10, 1);
+        add_action('wp_trash_post', [$this, 'onDeleted'], 10, 1);
+
+        add_action('transition_post_status', [$this, 'onHidden'], 10, 3);
     }
 
     /** The post type the records are stored as. */
@@ -76,19 +82,6 @@ abstract class AbstractPostChangeTracker
      * @param TRecord $updated
      */
     abstract protected function hasChanged(object $original, object $updated): bool;
-
-    /** Announce the record being binned or deleted. */
-    protected function watchRemoval(): void
-    {
-        add_action('before_delete_post', [$this, 'onDeleted'], 10, 1);
-        add_action('wp_trash_post', [$this, 'onDeleted'], 10, 1);
-    }
-
-    /** Announce the record being made private. */
-    protected function watchHiding(): void
-    {
-        add_action('transition_post_status', [$this, 'onHidden'], 10, 3);
-    }
 
     /** Read the record before ACF writes to it. */
     public function captureOriginal(int $postId): void

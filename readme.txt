@@ -28,9 +28,7 @@ A companion WordPress plugin that bridges [12 Step Meeting List (TSML)](https://
 * Intergroup meeting group attendance and officer attendance (factories, repositories, and custom database tables)
 
 **Change Tracking**
-* `TsmlGroupChangeTracker` — fires `unity/group_changing` when ACF group fields are modified
-* `TsmlMemberChangeTracker` — tracks member field changes
-* `TsmlPositionChangeTracker` — tracks position field changes
+* `TsmlGroupChangeTracker`, `TsmlIntergroupMeetingChangeTracker`, `TsmlMemberChangeTracker` and `TsmlPositionChangeTracker` — announce each record being saved, changed, removed or made private, all through `AbstractPostChangeTracker`
 
 **View Layer**
 * `TsmlGroupView` / `TsmlGroupViewFactory` — group view combining meetings, contacts, and members
@@ -153,6 +151,14 @@ tsml-for-unity/
 | `unity/register_services` | Listened — registers all TSML services into Unity's container | Core integration point |
 | `unity/loaded` | Listened — confirms Unity is available, fires own loaded hook | Post-boot verification |
 | `tsml_for_unity/loaded` | Fired — after TSML for Unity is fully initialised | Safe to consume TSML for Unity services |
+| `unity/{type}_before_save` | Fired — before ACF writes a record's fields, with the post ID and the record | See a record as it was |
+| `unity/{type}_changing` | Fired — after a save that altered a tracked field, with the new record and the old one | React to a change |
+| `unity/{type}_changed` | Fired — after every save, altered or not, with the post ID, the new record and the old one | Follow up a save |
+| `unity/{type}_deleted` | Fired — as a record is binned, and again as it is deleted for good, with the post ID and the record, or null if it cannot be read | Clean up after a record |
+| `unity/{type}_hidden` | Fired — as a record is made private, with the post ID and the record, or null if it cannot be read | React to a record being withdrawn |
+| `unity/member_created` | Fired — in place of `unity/member_changing` on a member's first save, with the member | React to a new member |
+
+`{type}` is `group`, `intergroup_meeting`, `member` or `position`.
 
 == Requirements ==
 
