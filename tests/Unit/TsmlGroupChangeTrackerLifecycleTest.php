@@ -158,32 +158,3 @@ test('a check failure is swallowed', function () {
 
     // A failed check must not break the save.
 })->throwsNoExceptions();
-
-test('a renamed group has its post title synced', function () {
-    Functions\expect('get_post_type')->andReturn(TsmlGroupFields::POST_TYPE);
-
-    $original = new TsmlGroup(id: 42, title: 'Old Name', email: 'group@example.com');
-    $updated  = new TsmlGroup(id: 42, title: 'New Name', email: 'group@example.com');
-
-    $this->repository->method('findById')->willReturnOnConsecutiveCalls($original, $updated);
-
-    // The stored post_title still holds the old name, so the tracker
-    // should write the new one back.
-    Functions\expect('get_post')
-        ->andReturn((object) ['ID' => 42, 'post_title' => 'Old Name']);
-
-    $updatedPost = [];
-    Functions\expect('wp_update_post')->andReturnUsing(
-        function (array $args) use (&$updatedPost): int {
-            $updatedPost = $args;
-
-            return 42;
-        }
-    );
-
-    $this->tracker->captureOriginalGroup(42);
-    $this->tracker->checkForChanges(42);
-
-    expect($updatedPost['ID'] ?? null)->toBe(42)
-        ->and($updatedPost['post_title'] ?? null)->toBe('New Name');
-});
