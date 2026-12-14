@@ -15,6 +15,7 @@ use Unity\Members\Interfaces\Member;
 use Unity\Members\Interfaces\MemberFactory;
 use Unity\Members\Interfaces\MemberRepository;
 use Unity\Members\PreferredContact;
+use Unity\Members\TelephoneMentor;
 use function do_action;
 use function get_post;
 use function get_posts;
@@ -426,12 +427,14 @@ class TsmlMemberRepository implements MemberRepository
             $member->getResponderCertification()->value,
             $postId
         );
-        // A Yes/No checkbox, so ACF stores the list of ticked values.
-        update_field(
-            TsmlMemberFields::FIELD_TELEPHONE_MENTOR,
-            [$member->isTelephoneMentor() ? 'yes' : 'no'],
-            $postId
+        // A Yes/No checkbox, so ACF stores the list of ticked values. Routed
+        // through resolve() for the same reason as the preferred contact.
+        $isMentor = TelephoneMentor::resolve(
+            $member->isTelephoneMentor(),
+            $member->isTelephoneResponder(),
+            $member->getResponderCertification()
         );
+        update_field(TsmlMemberFields::FIELD_TELEPHONE_MENTOR, [$isMentor ? 'yes' : 'no'], $postId);
         update_field(TsmlMemberFields::FIELD_ASSIGNED_MENTOR, $member->getAssignedMentor(), $postId);
         update_field(TsmlMemberFields::FIELD_AREA, $member->getArea(), $postId);
         // ACF stores checkbox fields as an array of selected option

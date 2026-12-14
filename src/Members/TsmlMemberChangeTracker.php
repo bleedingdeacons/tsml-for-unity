@@ -15,8 +15,10 @@ use Unity\Members\Interfaces\MemberRepository;
 use Exception;
 use function add_action;
 use function do_action;
+use function get_field;
 use function get_post;
 use function get_post_type;
+use function update_field;
 use function wp_update_post;
 
 /**
@@ -198,9 +200,37 @@ class TsmlMemberChangeTracker implements MemberChangeTracker
             do_action('unity/member_changed', $postId, $updatedMember, self::$originalMember);
 
             self::$originalMember = null;
+
+            self::clearLapsedMentor($postId, $updatedMember);
         } catch (Exception $e) {
             self::$originalMember = null;
             \TsmlForUnity\Plugin::logError('Error checking for member changes: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
+        }
+    }
+
+    /**
+     * Untick the mentor box of a member who can no longer be a mentor
+     *
+     * The edit form hides the box once the member is not a certified
+     * responder, and ACF leaves a hidden field's stored value as it was. Left
+     * at "yes", it would make them a mentor again the moment they were
+     * re-certified, without anybody deciding that they should be.
+     *
+     * Saves made through MemberRepository write the settled value already, so
+     * this is for the admin form.
+     *
+     * @param int    $postId The post ID being saved
+     * @param Member $member The member as now stored
+     * @return void
+     */
+    private static function clearLapsedMentor(int $postId, Member $member): void
+    {
+        if ($member->isTelephoneMentor()) {
+            return;
+        }
+
+        if (TsmlMemberFields::isMarkedMentor(get_field(TsmlMemberFields::FIELD_TELEPHONE_MENTOR, $postId))) {
+            update_field(TsmlMemberFields::FIELD_TELEPHONE_MENTOR, ['no'], $postId);
         }
     }
 

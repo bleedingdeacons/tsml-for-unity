@@ -6,11 +6,13 @@ namespace TsmlForUnity\Tests\Unit;
 
 use Brain\Monkey\Functions;
 use function Brain\Monkey\Actions\expectDone;
+use TsmlForUnity\Members\TsmlMember;
 use TsmlForUnity\Members\TsmlMemberFields;
 use TsmlForUnity\Members\TsmlMemberRepository;
 use Unity\Testing\Doubles\MemberStub;
 use Unity\Members\Interfaces\MemberFactory;
 use Unity\Members\PreferredContact;
+use Unity\Members\ResponderCertification;
 
 /*
  * Tests for TsmlMemberRepository's domain event firing.
@@ -373,7 +375,13 @@ test('update writes mobile when the preference has no landline behind it', funct
 
 test('update writes the mentor fields', function (bool $isMentor, array $stored) {
     $postId = 5102;
-    $member = new MemberStub(id: $postId, telephoneMentor: $isMentor, assignedMentor: 77);
+    $member = new MemberStub(
+        id: $postId,
+        telephoneResponder: true,
+        responderCertification: ResponderCertification::Certified,
+        telephoneMentor: $isMentor,
+        assignedMentor: 77
+    );
 
     stubExistingPost($postId);
     $this->factory->method('createFromSource')->willReturn($member);
@@ -391,6 +399,26 @@ test('update writes the mentor fields', function (bool $isMentor, array $stored)
     'a mentor'     => [true, ['yes']],
     'not a mentor' => [false, ['no']],
 ]);
+
+/*
+ * A Member built by hand can still claim to be one, and what is stored is what
+ * the admin form reads back.
+ */
+test('update never stores an uncertified member as a mentor', function () {
+    $postId = 5103;
+    $member = new TsmlMember(id: $postId, telephoneResponder: true, telephoneMentor: true);
+
+    stubExistingPost($postId);
+    $this->factory->method('createFromSource')->willReturn($member);
+    Functions\expect('wp_update_post')->once()->andReturn($postId);
+
+    $captured = [];
+    captureUpdateFieldCalls($captured);
+
+    $this->repository->update($member);
+
+    expect($captured[TsmlMemberFields::FIELD_TELEPHONE_MENTOR])->toBe(['no']);
+});
 
 // ─── findByValue() ──────────────────────────────────────────────
 test('find by value queries the prefixed extended value meta key', function () {

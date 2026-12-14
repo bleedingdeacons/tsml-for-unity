@@ -100,6 +100,18 @@ parameters:
 			message: '#^Used function get_field not found\.$#'
 			identifier: function.notFound
 			count: 1
+			path: src/Members/TsmlMemberChangeTracker.php
+
+		-
+			message: '#^Used function update_field not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: src/Members/TsmlMemberChangeTracker.php
+
+		-
+			message: '#^Used function get_field not found\.$#'
+			identifier: function.notFound
+			count: 1
 			path: src/Members/TsmlMemberFactory.php
 
 		-

@@ -11,6 +11,7 @@ use Unity\Testing\Doubles\MemberStub;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\Interfaces\MemberRevisor;
 use Unity\Members\PreferredContact;
+use Unity\Members\ResponderCertification;
 
 /*
  * Unit tests for TsmlMemberRevisor
@@ -154,6 +155,27 @@ test('the mentor fields are carried over, and can be cleared', function () {
         ->and($cleared->getAssignedMentor())->toBe(0);
 });
 
+/*
+ * The caller names only the field they are changing, so the mentor status has
+ * to follow it.
+ */
+test('a mentor who stops being a certified responder stops being a mentor', function (array $changes) {
+    $revised = $this->revisor->revise(revisorMember(), ...$changes);
+
+    expect($revised->isTelephoneMentor())->toBeFalse()
+        ->and($revised->getAssignedMentor())->toBe(77, 'their own mentor is a separate matter');
+})->with([
+    'certification lowered' => [['responderCertification' => ResponderCertification::InTraining]],
+    'no longer a responder' => [['telephoneResponder' => false]],
+]);
+
+test('certifying someone does not make them a mentor', function () {
+    $lapsed = $this->revisor->revise(revisorMember(), responderCertification: ResponderCertification::Pending);
+    $recertified = $this->revisor->revise($lapsed, responderCertification: ResponderCertification::Certified);
+
+    expect($recertified->isTelephoneMentor())->toBeFalse();
+});
+
 // ─── the landline and the preference it governs ─────────────────
 test('revising the landline alone leaves the preference alone', function () {
     $revised = $this->revisor->revise(revisorMember(), landlineNumber: '01179611111');
@@ -227,6 +249,7 @@ function revisorMember(): TsmlMember
         preferredContact: PreferredContact::Landline,
         twelfthStepper: true,
         telephoneResponder: true,
+        responderCertification: ResponderCertification::Certified,
         telephoneMentor: true,
         assignedMentor: 77,
         area: 'North',

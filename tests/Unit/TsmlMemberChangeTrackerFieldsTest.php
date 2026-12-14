@@ -35,6 +35,10 @@ beforeEach(function () {
     $this->postType = TsmlMemberFields::POST_TYPE;
     Functions\expect('get_post_type')->andReturnUsing(fn (): string => $this->postType);
 
+    // What ACF holds for the mentor box, read when the member is not one.
+    $this->storedMentor = ['no'];
+    Functions\expect('get_field')->andReturnUsing(fn (): mixed => $this->storedMentor);
+
     $this->repository = $this->createMock(MemberRepository::class);
     $this->tracker = new TsmlMemberChangeTracker($this->repository);
 });
@@ -107,10 +111,70 @@ test('changing a tracked field fires member changing', function (array $updatedA
     'twelfth stepper'        => [['twelfthStepper' => true]],
     'telephone responder'    => [['telephoneResponder' => true]],
     'responder certification' => [['responderCertification' => ResponderCertification::Certified]],
-    'telephone mentor'       => [['telephoneMentor' => true]],
     'assigned mentor'        => [['assignedMentor' => 77]],
     'area'                   => [['area' => 'North']],
     'accepts'                => [['accepts' => ['calls']]],
+]);
+
+/*
+ * On its own because only a certified responder can be a mentor, so the two
+ * sides have to share those two fields for this one to be the difference.
+ */
+test('becoming a mentor fires member changing', function () {
+    stubMemberFieldsTitleSyncIsNoop();
+
+    $certified = ['telephoneResponder' => true, 'responderCertification' => ResponderCertification::Certified];
+    $original = new MemberStub(MEMBER_FIELDS_POST_ID, ...$certified);
+    $updated  = new MemberStub(MEMBER_FIELDS_POST_ID, ...$certified, telephoneMentor: true);
+
+    expectDone('unity/member_changing')->once()->with($updated, $original);
+
+    runMemberSave($original, $updated);
+
+    expect(capturedSnapshot())->toBeNull();
+});
+
+// ─── lapsed mentors ─────────────────────────────────────────────
+/*
+ * The edit form hides the mentor box from an uncertified member and ACF keeps
+ * what it last held, so the save has to untick it.
+ */
+test('saving a lapsed mentor unticks the box', function () {
+    stubMemberFieldsTitleSyncIsNoop();
+    $this->storedMentor = ['yes'];
+
+    $stage = ResponderCertification::Pending;
+    $lapsed = new MemberStub(MEMBER_FIELDS_POST_ID, telephoneResponder: true, responderCertification: $stage);
+
+    Functions\expect('update_field')
+        ->once()
+        ->with(TsmlMemberFields::FIELD_TELEPHONE_MENTOR, ['no'], MEMBER_FIELDS_POST_ID);
+
+    runMemberSave($lapsed, $lapsed);
+
+    expect(capturedSnapshot())->toBeNull();
+});
+
+test('saving anyone else leaves the box alone', function (bool $mentor, mixed $stored) {
+    stubMemberFieldsTitleSyncIsNoop();
+    $this->storedMentor = $stored;
+
+    $member = new MemberStub(
+        MEMBER_FIELDS_POST_ID,
+        telephoneResponder: true,
+        responderCertification: ResponderCertification::Certified,
+        telephoneMentor: $mentor,
+    );
+
+    Functions\expect('update_field')->never();
+
+    runMemberSave($member, $member);
+
+    expect(capturedSnapshot())->toBeNull();
+})->with([
+    'a current mentor' => [true, ['yes']],
+    'never a mentor'   => [false, ['no']],
+    'never saved'      => [false, null],
 ]);
 
 test('an identical member fires no change event', function () {
