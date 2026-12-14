@@ -9,8 +9,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use TsmlForUnity\ExtendedValues\ExtendedValueMeta;
 use TsmlForUnity\Meetings\TsmlMeetingFields;
+use TsmlForUnity\Repositories\AbstractPostRepository;
 use Unity\Meetings\Interfaces\Meeting;
 use Unity\Meetings\Interfaces\MeetingFactory;
 use Unity\Meetings\Interfaces\MeetingRepository;
@@ -19,89 +19,69 @@ use Unity\Meetings\Interfaces\MeetingRepository;
  * TSML Meeting Repository
  *
  * Repository for retrieving Meeting objects from WordPress.
+ *
+ * Reads WordPress directly and caches nothing. Caching lives in Unity's
+ * CachingMeetingRepository, which wraps this one and is cleared by
+ * PostTypeCacheInvalidator; a cache here would be one nothing invalidates.
+ *
+ * @extends AbstractPostRepository<Meeting>
  */
-class TsmlMeetingRepository implements MeetingRepository
+class TsmlMeetingRepository extends AbstractPostRepository implements MeetingRepository
 {
-    private MeetingFactory $factory;
-
-    /**
-     * TsmlMeetingRepository constructor.
-     *
-     * Reads WordPress directly and caches nothing. It used to hold an
-     * hour-long cache of its own that nothing ever invalidated, which was
-     * invisible until an object cache made entries outlive the request;
-     * caching now lives in Unity's CachingMeetingRepository, which wraps this
-     * one and is cleared by PostTypeCacheInvalidator.
-     *
-     * @param MeetingFactory $factory Meeting factory
-     */
-    public function __construct(MeetingFactory $factory)
+    public function __construct(private readonly MeetingFactory $factory)
     {
-        $this->factory = $factory;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function findById(int $id): ?Meeting
+    protected function postType(): string
     {
-        if ($id <= 0) {
-            return null;
-        }
-
-        $post = get_post($id);
-        if (!$post || $post->post_type !== TsmlMeetingFields::POST_TYPE) {
-            return null;
-        }
-
-        return $this->createMeetingFromPost($post);
+        return TsmlMeetingFields::POST_TYPE;
     }
 
-    /**
-     * Find the one meeting carrying a Unity extended value
-     *
-     * Queries the post meta {@see ExtendedValueMeta} writes it to. Two are
-     * asked for so that a value shared by more than one meeting is seen, and
-     * answered with null rather than whichever came first.
-     *
-     * @param string $key
-     * @param string $value
-     * @return Meeting|null
-     */
-    public function findByValue(string $key, string $value): ?Meeting
+    protected function defaultArgs(): array
     {
-        $clause = ExtendedValueMeta::clause($key, $value);
-
-        if ($value === '') {
-            return null;
-        }
-
-        // posts_per_page, not numberposts: the defaults set posts_per_page, and
-        // get_posts() only reads numberposts when posts_per_page is empty.
-        $found = $this->findAll([
-            'posts_per_page' => 2,
-            'meta_query' => [$clause],
-        ]);
-
-        return count($found) === 1 ? $found[0] : null;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function findAll(array $args = []): array
-    {
-        $defaults = [
-            'post_type' => TsmlMeetingFields::POST_TYPE,
-            'post_status' => 'publish',
+        return array_merge(parent::defaultArgs(), [
             'posts_per_page' => 100,
             'orderby' => 'title',
             'order' => 'ASC',
+        ]);
+    }
+
+    protected function hydrate(int $id): ?Meeting
+    {
+        $post = get_post($id);
+
+        if (!$post) {
+            return null;
+        }
+
+        $meta = get_post_meta($id);
+
+        $source = [
+            'id' => $id,
+            'name' => $post->post_title,
+            'slug' => $post->post_name,
+            'location_id' => $post->post_parent,
+            'meta' => $meta,
         ];
 
-        $args = array_merge($defaults, $args);
+        // Add common meta fields to source for easier access
+        foreach ($meta as $key => $value) {
+            if (!isset($source[$key]) && isset($value[0])) {
+                $source[$key] = $value[0];
+            }
+        }
 
-        return $this->createMeetingsFromPosts(get_posts($args));
+        return $this->factory->createFromSource($source);
+    }
+
+    public function findById(int $id): ?Meeting
+    {
+        return parent::findById($id);
+    }
+
+    public function findByValue(string $key, string $value): ?Meeting
+    {
+        return parent::findByValue($key, $value);
     }
 
     /**
@@ -207,85 +187,5 @@ class TsmlMeetingRepository implements MeetingRepository
 
         $args['s'] = $keyword;
         return $this->findAll($args);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function count(array $args = []): int
-    {
-        $defaults = [
-            'post_type'      => TsmlMeetingFields::POST_TYPE,
-            'post_status'    => 'publish',
-            'orderby'        => 'title',
-            'order'          => 'ASC',
-        ];
-
-        $args = array_merge($defaults, $args);
-
-        // An ID-only query for every match, whatever the caller passed: the
-        // same arguments often go to findAll(), and its page size must not
-        // turn the total into the size of one page. posts_per_page rather than
-        // numberposts, which get_posts() ignores when both are set; at -1
-        // WordPress ignores paged and offset too.
-        $args['fields'] = 'ids';
-        $args['posts_per_page'] = -1;
-
-        $posts = get_posts($args);
-        return count($posts);
-    }
-
-    /**
-     * Create a Meeting object from a WordPress post.
-     *
-     * @param \WP_Post $post WordPress post object
-     * @return Meeting|null Meeting object or null if creation fails
-     */
-    private function createMeetingFromPost(\WP_Post $post): ?Meeting
-    {
-        $meta = get_post_meta($post->ID);
-
-        $source = [
-            'id' => $post->ID,
-            'name' => $post->post_title,
-            'slug' => $post->post_name,
-            'location_id' => $post->post_parent,
-            'meta' => $meta,
-        ];
-
-        // Add common meta fields to source for easier access
-        foreach ($meta as $key => $value) {
-            if (!isset($source[$key]) && isset($value[0])) {
-                $source[$key] = $value[0];
-            }
-        }
-
-        return $this->factory->createFromSource($source);
-    }
-
-    /**
-     * Create Meeting objects from an array of WordPress posts.
-     *
-     * The arguments behind $posts are caller-supplied, so 'fields' => 'ids'
-     * can make get_posts() return plain ints. Those are looked up rather than
-     * dropped: the caller still asked for meetings.
-     *
-     * @param array<int, \WP_Post|int> $posts WordPress post objects, or their IDs
-     * @return Meeting[] Array of Meeting objects
-     */
-    private function createMeetingsFromPosts(array $posts): array
-    {
-        $meetings = [];
-
-        foreach ($posts as $post) {
-            $meeting = $post instanceof \WP_Post
-                ? $this->createMeetingFromPost($post)
-                : $this->findById((int) $post);
-            if ($meeting !== null) {
-                $meetings[] = $meeting;
-            }
-        }
-
-        return $meetings;
     }
 }

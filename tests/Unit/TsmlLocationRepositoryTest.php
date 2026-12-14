@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace TsmlForUnity\Tests\Unit;
 
+use BleedingDeacons\WpMocks\WpState;
 use Brain\Monkey\Functions;
 use TsmlForUnity\Locations\TsmlLocation;
+use TsmlForUnity\Locations\TsmlLocationFields;
 use TsmlForUnity\Locations\TsmlLocationRepository;
 use Unity\Locations\Interfaces\LocationFactory;
 use Unity\Locations\Interfaces\LocationRepository;
@@ -22,9 +24,10 @@ covers(\TsmlForUnity\Locations\TsmlLocationRepository::class);
 
 beforeEach(function () {
     // wp_parse_args merges the caller args over the defaults.
-    Functions\expect('wp_parse_args')->andReturnUsing(
-        fn ($args, $defaults) => array_merge($defaults, $args)
-    );
+    // Every ID these specs look up is a location that exists.
+    foreach (range(1, 5) as $id) {
+        WpState::$posts[$id] = new \WP_Post(['ID' => $id, 'post_type' => TsmlLocationFields::POST_TYPE]);
+    }
 
     $this->factory = $this->createMock(LocationFactory::class);
     $this->repository = new TsmlLocationRepository($this->factory);

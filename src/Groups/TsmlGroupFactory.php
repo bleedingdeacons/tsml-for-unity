@@ -10,6 +10,7 @@ if (!defined('ABSPATH')) {
 }
 
 use TsmlForUnity\Contacts\TsmlContactFactory;
+use TsmlForUnity\Support\PostTitle;
 use Unity\Contacts\Interfaces\ContactFactory;
 use Unity\Contacts\Interfaces\Contact;
 use Unity\Groups\Interfaces\GroupFactory;
@@ -113,7 +114,7 @@ class TsmlGroupFactory implements GroupFactory
 
         return new TsmlGroup(
             id: $sourceId,
-            title: html_entity_decode($post->post_title ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            title: PostTitle::decode($post->post_title ?? ''),
             email: $this->getMetaField($meta, TsmlGroupFields::EMAIL, ''),
             meetings: $meetings,
             link: $link,

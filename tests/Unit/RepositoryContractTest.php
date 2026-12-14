@@ -31,11 +31,10 @@ use TsmlForUnity\PrivacyPolicies\TsmlPrivacyPolicyRepository;
 /*
  * The one contract every post-backed repository keeps.
  *
- * Seven repositories each wrote their own findAll() and count(), and they
+ * Seven repositories once each wrote their own findAll() and count(), and they
  * drifted: the same arguments gave full models from one, nothing at all from
- * another and a warning from a third. Each rule here therefore runs against
- * all of them, through the real factories, and is about what comes back
- * rather than which arguments were passed on.
+ * another and a warning from a third. AbstractPostRepository now holds both,
+ * and each rule here runs against every subclass, through the real factories.
  *
  * Committees are terms, not posts, and are covered by their own spec.
  */
@@ -50,7 +49,7 @@ const CONTRACT_UNKNOWN_ID = 999;
 const CONTRACT_PAGE_ID = 500;
 
 /** Repository, the factory it builds through, and its post type. */
-const CONTRACT_COUNTING_REPOSITORIES = [
+const CONTRACT_REPOSITORIES = [
     'group' => [TsmlGroupRepository::class, TsmlGroupFactory::class, TsmlGroupFields::POST_TYPE],
     'intergroup meeting' => [
         TsmlIntergroupMeetingRepository::class,
@@ -65,13 +64,8 @@ const CONTRACT_COUNTING_REPOSITORIES = [
         TsmlPrivacyPolicyFactory::class,
         TsmlPrivacyPolicyFields::POST_TYPE,
     ],
-];
-
-/**
- * Those, and location. Unity's LocationRepository contract has no count(), so
- * it is the one repository the counting rules cannot be asked of.
- */
-const CONTRACT_REPOSITORIES = CONTRACT_COUNTING_REPOSITORIES + [
+    // Unity's LocationRepository contract has no count(); the shared base
+    // gives it one, so it is held to the same rules.
     'location' => [TsmlLocationRepository::class, TsmlLocationFactory::class, TsmlLocationFields::POST_TYPE],
 ];
 
@@ -181,6 +175,26 @@ test('a paged query returns that page', function (string $repository, string $fa
         ->and(contractIds($repository->findAll($page + ['fields' => 'ids'])))->toBe([4, 5, 6]);
 })->with(CONTRACT_REPOSITORIES);
 
+test('a limit works under either of its names', function (string $repository, string $factory, string $postType) {
+    $repository = contractRepository($repository, $factory, $postType);
+
+    // get_posts() takes both and lets posts_per_page win, so a default under
+    // one name must not override a caller using the other.
+    expect(contractIds($repository->findAll(['numberposts' => 3])))->toBe([1, 2, 3])
+        ->and(contractIds($repository->findAll(['posts_per_page' => 3])))->toBe([1, 2, 3]);
+})->with(CONTRACT_REPOSITORIES);
+
+test('find all always fetches whole posts', function (string $repository, string $factory, string $postType) {
+    $repository = contractRepository($repository, $factory, $postType);
+
+    $repository->findAll(['fields' => 'ids']);
+
+    // WordPress loads every post and its meta in two queries when it returns
+    // whole posts, and neither when it returns IDs. Building a model reads
+    // both, so an ID-only query here would cost two more queries per model.
+    expect($this->queries[0]['fields'] ?? '')->not->toBe('ids');
+})->with(CONTRACT_REPOSITORIES);
+
 // ─── count() ────────────────────────────────────────────────────
 test('a count ignores paging and returns the full total', function (
     string $repository,
@@ -196,7 +210,7 @@ test('a count ignores paging and returns the full total', function (
         ->and($repository->count(['posts_per_page' => 3, 'paged' => 3]))->toBe(CONTRACT_POST_COUNT)
         ->and($repository->count(['posts_per_page' => 3, 'offset' => 6]))->toBe(CONTRACT_POST_COUNT)
         ->and($repository->count(['numberposts' => 3]))->toBe(CONTRACT_POST_COUNT);
-})->with(CONTRACT_COUNTING_REPOSITORIES);
+})->with(CONTRACT_REPOSITORIES);
 
 test('a count never loads whole posts', function (string $repository, string $factory, string $postType) {
     $repository = contractRepository($repository, $factory, $postType);
@@ -205,7 +219,7 @@ test('a count never loads whole posts', function (string $repository, string $fa
 
     expect($this->queries)->toHaveCount(1)
         ->and($this->queries[0]['fields'])->toBe('ids');
-})->with(CONTRACT_COUNTING_REPOSITORIES);
+})->with(CONTRACT_REPOSITORIES);
 
 // ─── findById() ─────────────────────────────────────────────────
 test('an unknown id or another post type is null', function (string $repository, string $factory, string $postType) {

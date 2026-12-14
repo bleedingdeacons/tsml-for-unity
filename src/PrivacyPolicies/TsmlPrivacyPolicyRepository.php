@@ -9,11 +9,12 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use TsmlForUnity\Repositories\AbstractPostRepository;
+use TsmlForUnity\Support\PostTitle;
 use Unity\PrivacyPolicies\Interfaces\PrivacyPolicy;
 use Unity\PrivacyPolicies\Interfaces\PrivacyPolicyFactory;
 use Unity\PrivacyPolicies\Interfaces\PrivacyPolicyRepository;
 use function do_action;
-use function get_post;
 use function get_posts;
 use function is_wp_error;
 use function update_field;
@@ -35,33 +36,28 @@ use function wp_update_post;
  *     persisted state (not the caller's intent).
  *   - findActive() encapsulates the "single active policy" query so
  *     callers don't reinvent the meta_query each time.
+ *
+ * @extends AbstractPostRepository<PrivacyPolicy>
  */
-class TsmlPrivacyPolicyRepository implements PrivacyPolicyRepository
+class TsmlPrivacyPolicyRepository extends AbstractPostRepository implements PrivacyPolicyRepository
 {
-    private PrivacyPolicyFactory $policyFactory;
-
-    /**
-     * Constructor
-     *
-     * @param PrivacyPolicyFactory $policyFactory
-     */
-    public function __construct(PrivacyPolicyFactory $policyFactory)
+    public function __construct(private readonly PrivacyPolicyFactory $factory)
     {
-        $this->policyFactory = $policyFactory;
     }
 
-    /**
-     * {@inheritdoc}
-     */
+    protected function postType(): string
+    {
+        return TsmlPrivacyPolicyFields::POST_TYPE;
+    }
+
+    protected function hydrate(int $id): PrivacyPolicy
+    {
+        return $this->factory->createFromSource($id);
+    }
+
     public function findById(int $id): ?PrivacyPolicy
     {
-        $post = get_post($id);
-
-        if (!$post || $post->post_type !== TsmlPrivacyPolicyFields::POST_TYPE) {
-            return null;
-        }
-
-        return $this->policyFactory->createFromSource($id);
+        return parent::findById($id);
     }
 
     /**
@@ -103,62 +99,6 @@ class TsmlPrivacyPolicyRepository implements PrivacyPolicyRepository
 
     /**
      * {@inheritdoc}
-     */
-    public function findAll(array $args = []): array
-    {
-        $defaultArgs = [
-            'post_type' => TsmlPrivacyPolicyFields::POST_TYPE,
-            'numberposts' => -1,
-            'post_status' => 'publish',
-        ];
-
-        $queryArgs = array_merge($defaultArgs, $args);
-        $posts = get_posts($queryArgs);
-        $policies = [];
-
-        if (!empty($posts)) {
-            foreach ($posts as $post) {
-                // $args is caller-supplied, so 'fields' => 'ids' can reach here
-                // and make get_posts() return plain ints, not post objects.
-                // See TsmlLocationRepository::findAll() on is_object().
-                $postId = is_object($post) ? (int) $post->ID : (int) $post;
-                $policy = $this->findById($postId);
-                if ($policy) {
-                    $policies[] = $policy;
-                }
-            }
-        }
-
-        return $policies;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function count(array $args = []): int
-    {
-        $defaultArgs = [
-            'post_type' => TsmlPrivacyPolicyFields::POST_TYPE,
-            'post_status' => 'publish',
-        ];
-
-        $queryArgs = array_merge($defaultArgs, $args);
-
-        // An ID-only query for every match, whatever the caller passed: the
-        // same arguments often go to findAll(), and its page size must not
-        // turn the total into the size of one page. posts_per_page rather than
-        // numberposts, which get_posts() ignores when both are set; at -1
-        // WordPress ignores paged and offset too.
-        $queryArgs['fields'] = 'ids';
-        $queryArgs['posts_per_page'] = -1;
-
-        $posts = get_posts($queryArgs);
-
-        return is_array($posts) ? count($posts) : 0;
-    }
-
-    /**
-     * {@inheritdoc}
      *
      * Fires unity/privacy_policy_created on insert (after the persisted
      * state is re-read) and delegates to update() for existing policies.
@@ -174,7 +114,7 @@ class TsmlPrivacyPolicyRepository implements PrivacyPolicyRepository
             return $this->update($policy);
         }
 
-        $encodedTitle = htmlspecialchars($policy->getTitle(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $encodedTitle = PostTitle::encode($policy->getTitle());
 
         $postData = [
             'post_type' => TsmlPrivacyPolicyFields::POST_TYPE,
@@ -214,7 +154,7 @@ class TsmlPrivacyPolicyRepository implements PrivacyPolicyRepository
      */
     public function create(string $title): int
     {
-        $encodedTitle = htmlspecialchars($title, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $encodedTitle = PostTitle::encode($title);
 
         $postData = [
             'post_type' => TsmlPrivacyPolicyFields::POST_TYPE,
@@ -264,7 +204,7 @@ class TsmlPrivacyPolicyRepository implements PrivacyPolicyRepository
         // change the underlying state.
         $originalPolicy = $this->findById($postId);
 
-        $encodedTitle = htmlspecialchars($policy->getTitle(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $encodedTitle = PostTitle::encode($policy->getTitle());
 
         $postData = [
             'ID' => $postId,

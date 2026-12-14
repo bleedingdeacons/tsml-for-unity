@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use TsmlForUnity\Support\PostTitle;
 use Unity\Positions\Interfaces\PositionChangeTracker;
 use Unity\Positions\Interfaces\Position;
 use Unity\Positions\Interfaces\PositionRepository;
@@ -95,7 +96,7 @@ class TsmlPositionChangeTracker implements PositionChangeTracker
                 \TsmlForUnity\Plugin::logDebug('Changes detected in position ID: ' . $postId . ', firing unity/position_changing hook');
 
                 $post = get_post($postId);
-                $encodedName = htmlspecialchars($updatedPosition->getLongName(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $encodedName = PostTitle::encode($updatedPosition->getLongName());
                 if ($post && $post->post_title !== $encodedName) {
                     wp_update_post([
                         'ID' => $postId,

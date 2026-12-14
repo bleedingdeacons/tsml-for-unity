@@ -435,11 +435,7 @@ class Plugin
             $container->register(
                 LocationRepository::class,
                 function (ContainerInterface $container) {
-                    $locationFactory = $container->has(LocationFactory::class)
-                        ? $container->get(LocationFactory::class)
-                        : null;
-
-                    return new TsmlLocationRepository($locationFactory);
+                    return new TsmlLocationRepository($container->get(LocationFactory::class));
                 }
             );
         }
@@ -472,11 +468,7 @@ class Plugin
             $container->register(
                 MeetingRepository::class,
                 function (ContainerInterface $container) {
-                    $meetingFactory = $container->has(MeetingFactory::class)
-                        ? $container->get(MeetingFactory::class)
-                        : null;
-
-                    $repository = new TsmlMeetingRepository($meetingFactory);
+                    $repository = new TsmlMeetingRepository($container->get(MeetingFactory::class));
 
                     if (!class_exists(CachingMeetingRepository::class) || !$container->has(Cache::class)) {
                         return $repository;
@@ -512,11 +504,7 @@ class Plugin
             $container->register(
                 GroupRepository::class,
                 function (ContainerInterface $container) {
-                    $groupFactory = $container->has(GroupFactory::class)
-                        ? $container->get(GroupFactory::class)
-                        : null;
-
-                    return new TsmlGroupRepository($groupFactory);
+                    return new TsmlGroupRepository($container->get(GroupFactory::class));
                 }
             );
 
@@ -564,11 +552,7 @@ class Plugin
             $container->register(
                 MemberRepository::class,
                 function (ContainerInterface $container) {
-                    $memberFactory = $container->has(MemberFactory::class)
-                        ? $container->get(MemberFactory::class)
-                        : null;
-
-                    $repository = new TsmlMemberRepository($memberFactory);
+                    $repository = new TsmlMemberRepository($container->get(MemberFactory::class));
 
                     if (!class_exists(CachingMemberRepository::class) || !$container->has(Cache::class)) {
                         return $repository;
@@ -618,11 +602,7 @@ class Plugin
             $container->register(
                 PositionRepository::class,
                 function (ContainerInterface $container) {
-                    $positionFactory = $container->has(PositionFactory::class)
-                        ? $container->get(PositionFactory::class)
-                        : null;
-
-                    return new TsmlPositionRepository($positionFactory);
+                    return new TsmlPositionRepository($container->get(PositionFactory::class));
                 }
             );
 
@@ -704,11 +684,7 @@ class Plugin
             $container->register(
                 PrivacyPolicyRepository::class,
                 function (ContainerInterface $container) {
-                    $privacyPolicyFactory = $container->has(PrivacyPolicyFactory::class)
-                        ? $container->get(PrivacyPolicyFactory::class)
-                        : null;
-
-                    return new TsmlPrivacyPolicyRepository($privacyPolicyFactory);
+                    return new TsmlPrivacyPolicyRepository($container->get(PrivacyPolicyFactory::class));
                 }
             );
 
@@ -730,11 +706,7 @@ class Plugin
             $container->register(
                 IntergroupMeetingRepository::class,
                 function (ContainerInterface $container) {
-                    $intergroupMeetingFactory = $container->has(IntergroupMeetingFactory::class)
-                        ? $container->get(IntergroupMeetingFactory::class)
-                        : null;
-
-                    return new TsmlIntergroupMeetingRepository($intergroupMeetingFactory);
+                    return new TsmlIntergroupMeetingRepository($container->get(IntergroupMeetingFactory::class));
                 }
             );
 

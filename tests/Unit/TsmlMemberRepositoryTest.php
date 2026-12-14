@@ -430,7 +430,7 @@ test('find by value queries the prefixed extended value meta key', function () {
             $clause = $args['meta_query'][0] ?? null;
 
             return $args['post_type'] === TsmlMemberFields::POST_TYPE
-                && $args['numberposts'] === 2
+                && $args['posts_per_page'] === 2
                 && $clause !== null
                 && $clause['key'] === 'unity_kv_AppleUserId'
                 && $clause['value'] === 'apple-sub'

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace TsmlForUnity\Tests\Unit;
 
+use BleedingDeacons\WpMocks\WpState;
 use Brain\Monkey\Functions;
 use Exception;
 use TsmlForUnity\Groups\TsmlGroupFactory;
@@ -39,18 +40,28 @@ use Unity\Positions\Interfaces\PositionFactory;
  */
 
 beforeEach(function () {
-    // wp_parse_args is pure; mirror it rather than assert against a stub.
-    Functions\expect('wp_parse_args')
-        ->andReturnUsing(static fn ($args, $defaults = []) => array_merge($defaults, (array) $args));
-
     $this->capturedArgs = [];
 });
+
+/** Put a post where get_post() finds it, as any ID a query returns would be. */
+function queryCoverageSeedPost(int $id, string $postType): void
+{
+    WpState::$posts[$id] = new \WP_Post(['ID' => $id, 'post_type' => $postType]);
+}
 
 /** Stub get_posts(), capturing the arguments and returning $posts. */
 function queryCoverageStubGetPosts(array $posts): void
 {
     Functions\expect('get_posts')->andReturnUsing(function ($args) use ($posts) {
         test()->capturedArgs = (array) $args;
+
+        foreach ($posts as $post) {
+            $id = is_object($post) ? $post->ID : $post;
+
+            if ($id > 0) {
+                queryCoverageSeedPost($id, $args['post_type']);
+            }
+        }
 
         return $posts;
     });
@@ -62,7 +73,9 @@ function postObjects(int ...$ids): array
 }
 
 // ══ Group repository ══════════════════════════════════════════════
-test('group find by id delegates straight to the factory', function () {
+test('group find by id delegates to the factory', function () {
+    queryCoverageSeedPost(7, TsmlGroupFields::POST_TYPE);
+
     $group = $this->createMock(Group::class);
     $factory = $this->createMock(GroupFactory::class);
     $factory->expects($this->once())->method('createFromSource')->with(7)->willReturn($group);
@@ -148,7 +161,9 @@ test('group factory dependencies can be supplied after construction', function (
 });
 
 // ══ Position repository ═══════════════════════════════════════════
-test('position find by id delegates straight to the factory', function () {
+test('position find by id delegates to the factory', function () {
+    queryCoverageSeedPost(9, TsmlPositionFields::POST_TYPE);
+
     $position = $this->createMock(Position::class);
     $factory = $this->createMock(PositionFactory::class);
     $factory->expects($this->once())->method('createFromSource')->with(9)->willReturn($position);
