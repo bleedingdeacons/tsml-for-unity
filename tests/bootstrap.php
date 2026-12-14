@@ -67,6 +67,11 @@ if (!defined('TSML_FOR_UNITY_VERSION')) {
     define('TSML_FOR_UNITY_VERSION', '1.0.0');
 }
 
+// Unity declares this from its plugin header, which the suite does not load.
+if (!defined('UNITY_VERSION')) {
+    define('UNITY_VERSION', '2.500.0');
+}
+
 // WP_DEBUG is not defined here any more, and defining it would no longer mean
 // anything: the change trackers used to wrap their diagnostic logging in
 // `defined('WP_DEBUG') && WP_DEBUG`, so the branches only ran on a
