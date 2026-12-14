@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use TsmlForUnity\Support\PostTitle;
 use Unity\PrivacyPolicies\Interfaces\PrivacyPolicy;
 use Unity\PrivacyPolicies\Interfaces\PrivacyPolicyFactory;
 use function get_field;
@@ -34,7 +35,7 @@ class TsmlPrivacyPolicyFactory implements PrivacyPolicyFactory
         // any HTML entities that wp_insert_post may have introduced so
         // callers see the original characters they wrote.
         $title = ($post && isset($post->post_title))
-            ? html_entity_decode($post->post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8')
+            ? PostTitle::decode($post->post_title)
             : '';
 
         // Use post_modified_gmt (UTC) rather than post_modified (site-local

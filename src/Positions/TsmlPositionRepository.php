@@ -11,6 +11,7 @@ if (!defined('ABSPATH')) {
 
 use Exception;
 use TsmlForUnity\ExtendedValues\ExtendedValueMeta;
+use TsmlForUnity\Support\PostTitle;
 use Unity\Positions\Interfaces\Position;
 use Unity\Positions\Interfaces\PositionFactory;
 use Unity\Positions\Interfaces\PositionRepository;
@@ -144,7 +145,7 @@ class TsmlPositionRepository implements PositionRepository
             return false;
         }
 
-        $encodedName = htmlspecialchars($position->getLongName(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $encodedName = PostTitle::encode($position->getLongName());
 
         $postData = [
             'post_type' => TsmlPositionFields::POST_TYPE,
@@ -188,7 +189,7 @@ class TsmlPositionRepository implements PositionRepository
             return false;
         }
 
-        $encodedName = htmlspecialchars($position->getLongName(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $encodedName = PostTitle::encode($position->getLongName());
 
         $postData = [
             'ID' => $postId,

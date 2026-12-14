@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use TsmlForUnity\Support\PostTitle;
 use Unity\Members\Interfaces\MemberChangeTracker;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\Interfaces\MemberRepository;
@@ -177,7 +178,7 @@ class TsmlMemberChangeTracker implements MemberChangeTracker
             // title and an edit may have changed the name — so it sits
             // outside the create/update branching below.
             $post = get_post($postId);
-            $encodedName = htmlspecialchars($updatedMember->getAnonymousName(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $encodedName = PostTitle::encode($updatedMember->getAnonymousName());
             if ($post && $post->post_title !== $encodedName) {
                 wp_update_post([
                     'ID' => $postId,

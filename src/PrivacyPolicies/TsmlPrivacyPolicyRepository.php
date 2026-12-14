@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use TsmlForUnity\Support\PostTitle;
 use Unity\PrivacyPolicies\Interfaces\PrivacyPolicy;
 use Unity\PrivacyPolicies\Interfaces\PrivacyPolicyFactory;
 use Unity\PrivacyPolicies\Interfaces\PrivacyPolicyRepository;
@@ -174,7 +175,7 @@ class TsmlPrivacyPolicyRepository implements PrivacyPolicyRepository
             return $this->update($policy);
         }
 
-        $encodedTitle = htmlspecialchars($policy->getTitle(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $encodedTitle = PostTitle::encode($policy->getTitle());
 
         $postData = [
             'post_type' => TsmlPrivacyPolicyFields::POST_TYPE,
@@ -214,7 +215,7 @@ class TsmlPrivacyPolicyRepository implements PrivacyPolicyRepository
      */
     public function create(string $title): int
     {
-        $encodedTitle = htmlspecialchars($title, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $encodedTitle = PostTitle::encode($title);
 
         $postData = [
             'post_type' => TsmlPrivacyPolicyFields::POST_TYPE,
@@ -264,7 +265,7 @@ class TsmlPrivacyPolicyRepository implements PrivacyPolicyRepository
         // change the underlying state.
         $originalPolicy = $this->findById($postId);
 
-        $encodedTitle = htmlspecialchars($policy->getTitle(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $encodedTitle = PostTitle::encode($policy->getTitle());
 
         $postData = [
             'ID' => $postId,

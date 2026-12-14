@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use TsmlForUnity\Support\PostTitle;
 use Unity\Groups\Interfaces\GroupChangeTracker;
 use Unity\Groups\Interfaces\Group;
 use Unity\Groups\Interfaces\GroupRepository;
@@ -98,7 +99,7 @@ class TsmlGroupChangeTracker implements GroupChangeTracker
                 \TsmlForUnity\Plugin::logDebug('Changes detected in group ID: ' . $postId . ', firing unity/group_changing hook');
 
                 $post = get_post($postId);
-                $encodedTitle = htmlspecialchars($updatedGroup->getTitle(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $encodedTitle = PostTitle::encode($updatedGroup->getTitle());
                 if ($post && $post->post_title !== $encodedTitle) {
                     wp_update_post([
                         'ID' => $postId,

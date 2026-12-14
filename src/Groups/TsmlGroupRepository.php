@@ -11,6 +11,7 @@ if (!defined('ABSPATH')) {
 
 use Exception;
 use TsmlForUnity\ExtendedValues\ExtendedValueMeta;
+use TsmlForUnity\Support\PostTitle;
 use Unity\Groups\Interfaces\Group;
 use Unity\Groups\Interfaces\GroupFactory;
 use Unity\Groups\Interfaces\GroupRepository;
@@ -145,7 +146,7 @@ class TsmlGroupRepository implements GroupRepository
             return false;
         }
 
-        $encodedTitle = htmlspecialchars($group->getTitle(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $encodedTitle = PostTitle::encode($group->getTitle());
 
         $postData = [
             'post_type' => TsmlGroupFields::POST_TYPE,
@@ -186,7 +187,7 @@ class TsmlGroupRepository implements GroupRepository
             return false;
         }
 
-        $encodedTitle = htmlspecialchars($group->getTitle(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $encodedTitle = PostTitle::encode($group->getTitle());
 
         $postData = [
             'ID' => $postId,

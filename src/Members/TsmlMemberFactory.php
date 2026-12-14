@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use TsmlForUnity\Support\PostTitle;
 use Unity\Members\Interfaces\MemberFactory;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\PreferredContact;
@@ -79,7 +80,7 @@ class TsmlMemberFactory implements MemberFactory
         // inserted into the middle of the signature. That has happened before.
         return new TsmlMember(
             id: $id,
-            anonymousName: html_entity_decode(get_field(TsmlMemberFields::FIELD_ANONYMOUS_NAME, $id) ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            anonymousName: PostTitle::decode(get_field(TsmlMemberFields::FIELD_ANONYMOUS_NAME, $id) ?? ''),
             showAnonymousName: (bool) (get_field(TsmlMemberFields::FIELD_SHOW_ANONYMOUS_NAME, $id) ?? false),
             showMemberProfile: (bool) (get_field(TsmlMemberFields::FIELD_SHOW_MEMBER_PROFILE, $id) ?? false),
             anonymousProfile: get_field(TsmlMemberFields::FIELD_ANONYMOUS_PROFILE, $id) ?? '',

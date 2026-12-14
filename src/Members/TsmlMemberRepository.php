@@ -10,6 +10,7 @@ if (!defined('ABSPATH')) {
 }
 
 use TsmlForUnity\ExtendedValues\ExtendedValueMeta;
+use TsmlForUnity\Support\PostTitle;
 use Unity\Core\StoredValueKey;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\Interfaces\MemberFactory;
@@ -252,7 +253,7 @@ class TsmlMemberRepository implements MemberRepository
             return $this->update($member);
         }
 
-        $encodedName = htmlspecialchars($member->getAnonymousName(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $encodedName = PostTitle::encode($member->getAnonymousName());
 
         $postData = [
             'post_type' => TsmlMemberFields::POST_TYPE,
@@ -300,7 +301,7 @@ class TsmlMemberRepository implements MemberRepository
      */
     public function create(string $anonymousName): int
     {
-        $encodedName = htmlspecialchars($anonymousName, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $encodedName = PostTitle::encode($anonymousName);
 
         $postData = [
             'post_type' => TsmlMemberFields::POST_TYPE,
@@ -360,7 +361,7 @@ class TsmlMemberRepository implements MemberRepository
         // deferred.
         $originalMember = $this->findById($postId);
 
-        $encodedName = htmlspecialchars($member->getAnonymousName(), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $encodedName = PostTitle::encode($member->getAnonymousName());
 
         $postData = [
             'ID' => $postId,

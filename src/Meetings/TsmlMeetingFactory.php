@@ -12,6 +12,7 @@ if (!defined('ABSPATH')) {
 use Exception;
 use InvalidArgumentException;
 use RuntimeException;
+use TsmlForUnity\Support\PostTitle;
 use Unity\Contacts\Interfaces\ContactFactory;
 use Unity\Contacts\Interfaces\Contact;
 use TsmlForUnity\Contacts\TsmlContactFactory;
@@ -216,7 +217,7 @@ class TsmlMeetingFactory implements MeetingFactory
                 throw new InvalidArgumentException("Invalid meeting ID: {$id}");
             }
 
-            $name = html_entity_decode($source['name'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $name = PostTitle::decode($source['name']);
             $slug = $source['slug'];
 
             // Resolve location using LocationRepository if available
