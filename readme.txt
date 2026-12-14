@@ -164,7 +164,7 @@ tsml-for-unity/
 
 * PHP 8.6 or higher
 * WordPress 6.0 or higher
-* [Unity](https://github.com/bleeding-deacons/unity) plugin — installed and activated
+* [Unity](https://github.com/bleeding-deacons/unity) plugin 2.500.0 or higher — installed and activated
 * [12 Step Meeting List (TSML)](https://wordpress.org/plugins/12-step-meeting-list/) plugin — installed and activated
 * [Advanced Custom Fields](https://www.advancedcustomfields.com/) (recommended for member, position, and intergroup meeting fields)
 
@@ -174,14 +174,14 @@ tsml-for-unity/
 
 1. Unity loads on `plugins_loaded` (priority 10) and fires `unity/register_services`.
 2. TSML for Unity listens on `unity/register_services` and calls `Plugin::registerWithUnity($container)`.
-3. `registerWithUnity` checks which Unity interfaces are available (graceful degradation if a module is missing), then registers every concrete factory, repository, change tracker, and view factory into Unity's container.
+3. If Unity is at least `Plugin::MINIMUM_UNITY_VERSION`, `registerWithUnity` registers every concrete factory, repository, change tracker, and view factory into Unity's container.
 4. Field constants are stored in Unity's `Configuration` service so other code can look up field names by interface class.
 5. Unity resolves its core tracker services, which now resolve to the TSML implementations.
 6. Unity fires `unity/loaded`; TSML for Unity confirms availability and fires `tsml_for_unity/loaded`.
 
 = Graceful Degradation =
 
-Each domain module is registered only if its Unity interfaces exist. If Unity ships a release that adds or removes an interface, TSML for Unity will silently skip the unavailable module rather than crashing. This is controlled by availability checks such as `Plugin::unityGroupsAvailable()`, `Plugin::unityMeetingsAvailable()`, and so on.
+TSML for Unity names the oldest Unity it works with in `Plugin::MINIMUM_UNITY_VERSION`. With anything older it registers nothing and says so in an admin notice, and Unity holds back the plugins that depend on those services.
 
 == Custom Database Tables ==
 

@@ -61,11 +61,6 @@ spl_autoload_register(function ($class) {
 // Initialize the plugin after Unity is fully loaded
 add_action('unity/loaded', function ($container) {
     try {
-        if (!class_exists('TsmlForUnity\Plugin')) {
-            throw new \Exception('TsmlForUnity\Plugin class not found. Check that Plugin.php exists in the src/ directory.');
-        }
-
-        // Check if Unity is available
         if (!\TsmlForUnity\Plugin::unityIsAvailable()) {
             return;
         }
@@ -128,13 +123,17 @@ add_action('plugins_loaded', function () {
     }
 }, 10);
 
-// Show admin notice if Unity is not available
+// Show admin notice if Unity is not available, or too old
 add_action('plugins_loaded', function () {
-    if (!class_exists('Unity\\Plugin')) {
+    if (!\TsmlForUnity\Plugin::unityIsAvailable()) {
         add_action('admin_notices', function () {
             echo '<div class="notice notice-error"><p>';
             echo '<strong>' . esc_html__('TSML for Unity', 'tsml-for-unity') . ':</strong> ';
-            echo esc_html__('This plugin requires the Unity plugin to be installed and activated.', 'tsml-for-unity');
+            echo esc_html(sprintf(
+                /* translators: %s: version number */
+                __('This plugin requires version %s or later of the Unity plugin to be installed and activated.', 'tsml-for-unity'),
+                \TsmlForUnity\Plugin::MINIMUM_UNITY_VERSION
+            ));
             echo '</p></div>';
         });
     }
@@ -143,7 +142,13 @@ add_action('plugins_loaded', function () {
 // Register factories with Unity's container - must run before Unity initializes services
 add_action('unity/register_services', function ($container) {
     try {
-        if (!class_exists('TsmlForUnity\Plugin')) {
+        // Unity reports the services left unregistered, and holds back the
+        // plugins that depend on them.
+        if (!\TsmlForUnity\Plugin::unityIsAvailable()) {
+            \TsmlForUnity\Plugin::logError('Not registered: this plugin needs a newer Unity', [
+                'unity' => defined('UNITY_VERSION') ? UNITY_VERSION : 'unknown',
+                'minimum' => \TsmlForUnity\Plugin::MINIMUM_UNITY_VERSION,
+            ]);
             return;
         }
 
@@ -161,10 +166,14 @@ add_action('unity/register_services', function ($container) {
 
 // Plugin activation hook
 register_activation_hook(__FILE__, function () {
-    if (!class_exists('TsmlForUnity\Plugin') || !\TsmlForUnity\Plugin::unityIsAvailable()) {
+    if (!\TsmlForUnity\Plugin::unityIsAvailable()) {
         deactivate_plugins(plugin_basename(__FILE__));
         wp_die(
-            esc_html__('TSML for Unity requires the Unity plugin to be installed and activated.', 'tsml-for-unity'),
+            esc_html(sprintf(
+                /* translators: %s: version number */
+                __('TSML for Unity requires version %s or later of the Unity plugin to be installed and activated.', 'tsml-for-unity'),
+                \TsmlForUnity\Plugin::MINIMUM_UNITY_VERSION
+            )),
             esc_html__('Plugin Activation Error', 'tsml-for-unity'),
             ['back_link' => true]
         );

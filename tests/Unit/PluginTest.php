@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace TsmlForUnity\Tests\Unit;
 
-use Psr\Container\ContainerInterface;
 use TsmlForUnity\Tests\Support\WpdbStub;
 use TsmlForUnity\Plugin;
 use Unity\Testing\Doubles\FakeContainer;
@@ -63,67 +62,23 @@ afterEach(function () {
     $GLOBALS['wpdb'] = $this->previousWpdb;
 });
 
-// ─── availability probes ────────────────────────────────────────
-/*
- * Unity is a require-dev path repository, so all of its contracts are
- * autoloadable in the suite and every probe should report available.
- * These are the guards that decide whether a service gets registered
- * at all, so a false negative would silently disable the integration.
- */
-test('every unity availability probe reports true', function (string $method) {
-    expect(Plugin::$method())->toBeTrue($method . '() should see Unity loaded');
-})->with(function () {
-    $methods = [
-        'unityGroupsAvailable',
-        'unityLocationsAvailable',
-        'unityContactsAvailable',
-        'unityMembersAvailable',
-        'unityPositionsAvailable',
-        'unityCommitteesAvailable',
-        'unityPrivacyPoliciesAvailable',
-        'unityIntergroupMeetingsAvailable',
-        'unityIntergroupMeetingGroupAttendanceAvailable',
-        'unityIntergroupMeetingOfficerAttendanceAvailable',
-        'unityMeetingsAvailable',
-        'unityPositionViewsAvailable',
-        'unityGroupViewsAvailable',
-        'unityMemberViewsAvailable',
-    ];
+// ─── the Unity this plugin needs ────────────────────────────────
+test('only a new enough Unity is supported', function (?string $version, bool $supported) {
+    expect(Plugin::supportsUnity($version))->toBe($supported);
+})->with([
+    'none, or stood down by its kill switch' => [null, false],
+    'too old' => ['2.104.0', false],
+    'too old, though it sorts later as text' => ['2.99.9', false],
+    'the minimum' => [Plugin::MINIMUM_UNITY_VERSION, true],
+    'a later fix' => ['2.500.1', true],
+    'a later feature' => ['2.501.0', true],
+]);
 
-    return array_combine(
-        $methods,
-        array_map(static fn (string $m): array => [$m], $methods)
-    );
-});
-
-test('unity is available checks for the core classes', function () {
-    // These are concrete classes rather than interfaces, and only ship
-    // with the full Unity plugin; the assertion documents whichever way
-    // the suite is set up rather than pinning a value.
-    expect(Plugin::unityIsAvailable())->toBeBool();
+test('the running Unity is read from the version it declares', function () {
+    expect(Plugin::unityIsAvailable())->toBe(Plugin::supportsUnity(UNITY_VERSION));
 });
 
 // ─── registerWithUnity ──────────────────────────────────────────
-test('registration is skipped for a container that cannot register', function () {
-    // A bare PSR-11 container has get()/has() but no register(); the
-    // plugin must leave it alone rather than fatal.
-    $bare = new class implements ContainerInterface {
-        public function get(string $id): mixed
-        {
-            return null;
-        }
-
-        public function has(string $id): bool
-        {
-            return false;
-        }
-    };
-
-    Plugin::registerWithUnity($bare);
-
-    // Returned without touching the container.
-})->throwsNoExceptions();
-
 it('registers the core factories and repositories', function () {
     Plugin::registerWithUnity($this->container);
 
