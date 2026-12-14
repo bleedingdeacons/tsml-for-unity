@@ -9,16 +9,14 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use TsmlForUnity\ExtendedValues\ExtendedValueMeta;
+use TsmlForUnity\Repositories\AbstractPostRepository;
 use TsmlForUnity\Support\PostTitle;
-use Unity\Core\StoredValueKey;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\Interfaces\MemberFactory;
 use Unity\Members\Interfaces\MemberRepository;
 use Unity\Members\PreferredContact;
 use Unity\Members\TelephoneMentor;
 use function do_action;
-use function get_post;
 use function get_posts;
 use function is_wp_error;
 use function update_field;
@@ -28,70 +26,33 @@ use function wp_update_post;
 
 /**
  * TSML Member Repository
+ *
+ * @extends AbstractPostRepository<Member>
  */
-class TsmlMemberRepository implements MemberRepository
+class TsmlMemberRepository extends AbstractPostRepository implements MemberRepository
 {
-    private MemberFactory $memberFactory;
-
-    /**
-     * TsmlMemberRepository constructor
-     *
-     * @param MemberFactory $memberFactory
-     */
-    public function __construct(MemberFactory $memberFactory)
+    public function __construct(private readonly MemberFactory $factory)
     {
-        $this->memberFactory = $memberFactory;
     }
 
-    /**
-     * Find a member by ID
-     *
-     * @param int $id
-     * @return Member|null
-     */
+    protected function postType(): string
+    {
+        return TsmlMemberFields::POST_TYPE;
+    }
+
+    protected function hydrate(int $id): Member
+    {
+        return $this->factory->createFromSource($id);
+    }
+
     public function findById(int $id): ?Member
     {
-        $post = get_post($id);
-
-        if (!$post || $post->post_type !== TsmlMemberFields::POST_TYPE) {
-            return null;
-        }
-
-        return $this->memberFactory->createFromSource($id);
+        return parent::findById($id);
     }
 
-    /**
-     * Find all members with optional filtering
-     *
-     * @param array<string, mixed> $args Optional get_posts arguments
-     * @return array<int, Member> Array of Member objects
-     */
-    public function findAll(array $args = []): array
+    public function findByValue(string $key, string $value): ?Member
     {
-        $defaultArgs = [
-            'post_type' => TsmlMemberFields::POST_TYPE,
-            'numberposts' => -1,
-            'post_status' => 'publish'
-        ];
-
-        $queryArgs = array_merge($defaultArgs, $args);
-        $posts = get_posts($queryArgs);
-        $members = [];
-
-        if (!empty($posts)) {
-            foreach ($posts as $post) {
-                // $args is caller-supplied, so 'fields' => 'ids' can reach here
-                // and make get_posts() return plain ints, not post objects.
-                // See TsmlLocationRepository::findAll() on is_object().
-                $postId = is_object($post) ? (int) $post->ID : (int) $post;
-                $member = $this->findById($postId);
-                if ($member) {
-                    $members[] = $member;
-                }
-            }
-        }
-
-        return $members;
+        return parent::findByValue($key, $value);
     }
 
     /**
@@ -133,7 +94,7 @@ class TsmlMemberRepository implements MemberRepository
         }
 
         return array_map(
-            fn (int $id): Member => $this->memberFactory->createFromSource($id),
+            fn (int $id): Member => $this->factory->createFromSource($id),
             $ids
         );
     }
@@ -172,62 +133,6 @@ class TsmlMemberRepository implements MemberRepository
         ]);
 
         return $members[0] ?? null;
-    }
-
-    /**
-     * Find the one member carrying a Unity extended value
-     *
-     * Queries the post meta {@see TsmlMember} writes it to. Two posts are
-     * asked for so that a value shared by more than one member is seen, and
-     * answered with null rather than whichever came first: this decides who
-     * somebody is at sign-in.
-     *
-     * @param string $key
-     * @param string $value
-     * @return Member|null
-     */
-    public function findByValue(string $key, string $value): ?Member
-    {
-        StoredValueKey::assertValid($key);
-
-        if ($value === '') {
-            return null;
-        }
-
-        $members = $this->findAll([
-            'numberposts' => 2,
-            'meta_query' => [ExtendedValueMeta::clause($key, $value)],
-        ]);
-
-        return count($members) === 1 ? $members[0] : null;
-    }
-
-    /**
-     * Get total count of members matching criteria
-     *
-     * @param array<string, mixed> $args Query arguments
-     * @return int Total count
-     */
-    public function count(array $args = []): int
-    {
-        $defaultArgs = [
-            'post_type' => TsmlMemberFields::POST_TYPE,
-            'post_status' => 'publish',
-        ];
-
-        $queryArgs = array_merge($defaultArgs, $args);
-
-        // An ID-only query for every match, whatever the caller passed: the
-        // same arguments often go to findAll(), and its page size must not
-        // turn the total into the size of one page. posts_per_page rather than
-        // numberposts, which get_posts() ignores when both are set; at -1
-        // WordPress ignores paged and offset too.
-        $queryArgs['fields'] = 'ids';
-        $queryArgs['posts_per_page'] = -1;
-
-        $posts = get_posts($queryArgs);
-
-        return is_array($posts) ? count($posts) : 0;
     }
 
     /**
