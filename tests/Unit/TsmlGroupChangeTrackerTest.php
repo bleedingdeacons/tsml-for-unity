@@ -83,7 +83,7 @@ test('editing a field fires group changing', function () {
         trackedGroup(['email' => 'new@example.com'])
     );
 
-    expectDone('group_before_save')->once()->with(42, $original);
+    expectDone('unity/group_before_save')->once()->with(42, $original);
     expectDone('unity/group_changing')->once()->with($updated, $original);
     expectDone('unity/group_changed')->once()->with(42, $updated, $original);
 

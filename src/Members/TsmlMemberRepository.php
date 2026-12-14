@@ -75,19 +75,15 @@ class TsmlMemberRepository implements MemberRepository
 
         $queryArgs = array_merge($defaultArgs, $args);
         $posts = get_posts($queryArgs);
-        // get_posts() returns int[] rather than WP_Post[] when the caller
-        // passes 'fields' => 'ids', and these args are merged over the
-        // defaults so a caller can do exactly that. Filtering to WP_Post
-        // is a real guard, not a cast to satisfy the analyser: without it
-        // the property access below is a fatal error on an int. Surfaced
-        // by php-stubs/wordpress-stubs v7.1.0, which models the
-        // conditional return type that v6.9.4 did not.
-        $posts = array_filter($posts, static fn ($post): bool => $post instanceof \WP_Post);
         $members = [];
 
         if (!empty($posts)) {
             foreach ($posts as $post) {
-                $member = $this->findById($post->ID);
+                // $args is caller-supplied, so 'fields' => 'ids' can reach here
+                // and make get_posts() return plain ints, not post objects.
+                // See TsmlLocationRepository::findAll() on is_object().
+                $postId = is_object($post) ? (int) $post->ID : (int) $post;
+                $member = $this->findById($postId);
                 if ($member) {
                     $members[] = $member;
                 }
@@ -215,12 +211,19 @@ class TsmlMemberRepository implements MemberRepository
     {
         $defaultArgs = [
             'post_type' => TsmlMemberFields::POST_TYPE,
-            'numberposts' => -1,
             'post_status' => 'publish',
-            'fields' => 'ids'
         ];
 
         $queryArgs = array_merge($defaultArgs, $args);
+
+        // An ID-only query for every match, whatever the caller passed: the
+        // same arguments often go to findAll(), and its page size must not
+        // turn the total into the size of one page. posts_per_page rather than
+        // numberposts, which get_posts() ignores when both are set; at -1
+        // WordPress ignores paged and offset too.
+        $queryArgs['fields'] = 'ids';
+        $queryArgs['posts_per_page'] = -1;
+
         $posts = get_posts($queryArgs);
 
         return is_array($posts) ? count($posts) : 0;

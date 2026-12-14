@@ -91,10 +91,14 @@ class TsmlGroupRepository implements GroupRepository
         $groups = [];
 
         foreach ($posts as $post) {
-            if (empty($post->ID)) {
+            // $args is caller-supplied, so 'fields' => 'ids' can reach here and
+            // make get_posts() return plain ints rather than post objects.
+            // See TsmlLocationRepository::findAll() on is_object().
+            $postId = is_object($post) ? (int) $post->ID : (int) $post;
+            if ($postId <= 0) {
                 continue;
             }
-            $group = $this->factory->createFromSource($post->ID);
+            $group = $this->factory->createFromSource($postId);
             if ($group !== null) {
                 $groups[] = $group;
             }

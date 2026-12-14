@@ -63,7 +63,7 @@ class TsmlGroupChangeTracker implements GroupChangeTracker
 
             \TsmlForUnity\Plugin::logDebug('Original group captured for post ID: ' . $postId);
 
-            do_action('group_before_save', $postId, self::$originalGroup);
+            do_action('unity/group_before_save', $postId, self::$originalGroup);
         } catch (Exception $e) {
             \TsmlForUnity\Plugin::logError('Error capturing original group: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
         }
