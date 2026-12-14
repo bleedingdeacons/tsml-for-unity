@@ -10,12 +10,10 @@ if (!defined('ABSPATH')) {
 }
 
 use Exception;
-use TsmlForUnity\ExtendedValues\ExtendedValueMeta;
+use TsmlForUnity\Repositories\AbstractPostRepository;
 use Unity\Locations\Interfaces\Location;
 use Unity\Locations\Interfaces\LocationFactory;
 use Unity\Locations\Interfaces\LocationRepository;
-use function get_posts;
-use function wp_parse_args;
 
 /**
  * TSML Location Repository
@@ -23,94 +21,41 @@ use function wp_parse_args;
  * Handles retrieval of Location entities from the WordPress database.
  * Save/update/delete operations are not implemented as locations are
  * typically managed by the TSML plugin.
+ *
+ * @extends AbstractPostRepository<Location>
  */
-class TsmlLocationRepository implements LocationRepository
+class TsmlLocationRepository extends AbstractPostRepository implements LocationRepository
 {
-    private LocationFactory $factory;
-
-    /**
-     * The location post type - uses TSML's location post type
-     */
-    private const LOCATION_POST_TYPE = 'tsml_location';
-
-    /**
-     * TsmlLocationRepository constructor
-     *
-     * @param LocationFactory $factory The location factory
-     */
-    public function __construct(LocationFactory $factory)
+    public function __construct(private readonly LocationFactory $factory)
     {
-        $this->factory = $factory;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function findById(int $id): ?Location
+    protected function postType(): string
+    {
+        return TsmlLocationFields::POST_TYPE;
+    }
+
+    protected function defaultArgs(): array
+    {
+        return array_merge(parent::defaultArgs(), [
+            'orderby' => 'title',
+            'order' => 'ASC',
+        ]);
+    }
+
+    protected function hydrate(int $id): ?Location
     {
         return $this->factory->createFromSource($id);
     }
 
-    /**
-     * Find the one location carrying a Unity extended value
-     *
-     * Queries the post meta {@see ExtendedValueMeta} writes it to. Two are
-     * asked for so that a value shared by more than one location is seen, and
-     * answered with null rather than whichever came first.
-     *
-     * @param string $key
-     * @param string $value
-     * @return Location|null
-     */
-    public function findByValue(string $key, string $value): ?Location
+    public function findById(int $id): ?Location
     {
-        $clause = ExtendedValueMeta::clause($key, $value);
-
-        if ($value === '') {
-            return null;
-        }
-
-        // posts_per_page, not numberposts: the defaults set posts_per_page, and
-        // get_posts() only reads numberposts when posts_per_page is empty.
-        $found = $this->findAll([
-            'posts_per_page' => 2,
-            'meta_query' => [$clause],
-        ]);
-
-        return count($found) === 1 ? $found[0] : null;
+        return parent::findById($id);
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function findAll(array $args = []): array
+    public function findByValue(string $key, string $value): ?Location
     {
-        $defaultArgs = [
-            'post_type' => self::LOCATION_POST_TYPE,
-            'posts_per_page' => -1,
-            'post_status' => 'publish',
-            'orderby' => 'title',
-            'order' => 'ASC',
-        ];
-
-        $queryArgs = wp_parse_args($args, $defaultArgs);
-        $posts = get_posts($queryArgs);
-        $locations = [];
-
-        foreach ($posts as $post) {
-            // $args is caller-supplied, so 'fields' => 'ids' can reach here and
-            // make get_posts() return plain ints rather than post objects.
-            // is_object() rather than instanceof WP_Post on purpose: anything
-            // object-shaped that reaches here already carried an ID before, and
-            // narrowing must not start rejecting it.
-            $postId = is_object($post) ? (int) $post->ID : (int) $post;
-            $location = $this->factory->createFromSource($postId);
-            if ($location !== null) {
-                $locations[] = $location;
-            }
-        }
-
-        return $locations;
+        return parent::findByValue($key, $value);
     }
 
     /**
