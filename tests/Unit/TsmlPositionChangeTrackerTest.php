@@ -21,18 +21,13 @@ use Unity\Positions\Interfaces\PositionRepository;
  * quiet path (no change), plus the guards that make both early-return.
  */
 
-covers(\TsmlForUnity\Positions\TsmlPositionChangeTracker::class);
+covers(\TsmlForUnity\Positions\TsmlPositionChangeTracker::class, \TsmlForUnity\Support\AbstractPostChangeTracker::class);
 
 uses(ActionExpectations::class);
 
 beforeEach(function () {
     $this->repository = $this->createMock(PositionRepository::class);
     $this->tracker = new TsmlPositionChangeTracker($this->repository);
-});
-
-afterEach(function () {
-    $reflection = new \ReflectionClass(TsmlPositionChangeTracker::class);
-    $reflection->getProperty('originalPosition')->setValue(null, null);
 });
 
 function stubPositionPostTypeGuard(int $postId): void

@@ -9,290 +9,96 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use TsmlForUnity\Support\AbstractPostChangeTracker;
 use TsmlForUnity\Support\PostTitle;
-use Unity\Groups\Interfaces\GroupChangeTracker;
 use Unity\Groups\Interfaces\Group;
+use Unity\Groups\Interfaces\GroupChangeTracker;
 use Unity\Groups\Interfaces\GroupRepository;
-use Exception;
-use function add_action;
-use function do_action;
-use function get_post;
-use function get_post_type;
-use function wp_update_post;
+use WP_Post;
 
 /**
- * Class TsmlGroupChangeTracker
+ * Announces changes to groups, as unity/group_*.
  *
- * Tracks changes to groups via ACF and fires the unity/group_changing hook
- * when actual changes are detected.
+ * @extends AbstractPostChangeTracker<Group>
  */
-class TsmlGroupChangeTracker implements GroupChangeTracker
+class TsmlGroupChangeTracker extends AbstractPostChangeTracker implements GroupChangeTracker
 {
-    private static ?Group $originalGroup = null;
-    private GroupRepository $repository;
-
-    /**
-     * Constructor
-     *
-     * @param GroupRepository $repository Repository for accessing groups
-     */
-    public function __construct(GroupRepository $repository)
+    public function __construct(private readonly GroupRepository $repository)
     {
-        $this->repository = $repository;
-
-        add_action('acf/save_post', [$this, 'captureOriginalGroup'], 1);
-        add_action('acf/save_post', [$this, 'checkForChanges'], 20);
-        add_action('before_delete_post', [$this, 'onGroupDeleted'], 10, 1);
-        add_action('wp_trash_post', [$this, 'onGroupDeleted'], 10, 1);
-        add_action('transition_post_status', [$this, 'onGroupHidden'], 10, 3);
+        parent::__construct();
+        $this->watchRemoval();
+        $this->watchHiding();
     }
 
-    /**
-     * Capture the original group before ACF makes changes
-     *
-     * @param int $postId The post ID being saved
-     * @return void
-     */
+    /** Unity's name for {@see captureOriginal()}. */
     public function captureOriginalGroup(int $postId): void
     {
-        if (get_post_type($postId) !== TsmlGroupFields::POST_TYPE) {
-            return;
-        }
-
-        self::$originalGroup = null;
-
-        try {
-            self::$originalGroup = $this->repository->findById($postId);
-
-            \TsmlForUnity\Plugin::logDebug('Original group captured for post ID: ' . $postId);
-
-            do_action('unity/group_before_save', $postId, self::$originalGroup);
-        } catch (Exception $e) {
-            \TsmlForUnity\Plugin::logError('Error capturing original group: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
-        }
+        $this->captureOriginal($postId);
     }
 
-    /**
-     * Check for changes after ACF has saved all fields
-     *
-     * @param int $postId The post ID being saved
-     * @return void
-     */
-    public function checkForChanges(int $postId): void
-    {
-        if (get_post_type($postId) !== TsmlGroupFields::POST_TYPE) {
-            return;
-        }
-
-        if (!self::$originalGroup) {
-            \TsmlForUnity\Plugin::logDebug('No original group captured for comparison, post ID: ' . $postId);
-            return;
-        }
-
-        try {
-            $updatedGroup = $this->repository->findById($postId);
-
-            if (!$updatedGroup) {
-                \TsmlForUnity\Plugin::logError('Could not fetch updated group for post ID: ' . $postId);
-                self::$originalGroup = null;
-                return;
-            }
-
-            if ($this->hasGroupChanged(self::$originalGroup, $updatedGroup)) {
-                \TsmlForUnity\Plugin::logDebug('Changes detected in group ID: ' . $postId . ', firing unity/group_changing hook');
-
-                $post = get_post($postId);
-                $encodedTitle = PostTitle::encode($updatedGroup->getTitle());
-                if ($post && $post->post_title !== $encodedTitle) {
-                    wp_update_post([
-                        'ID' => $postId,
-                        'post_title' => $encodedTitle
-                    ]);
-                }
-
-                do_action('unity/group_changing', $updatedGroup, self::$originalGroup);
-            } else {
-                \TsmlForUnity\Plugin::logDebug('No changes detected in group ID: ' . $postId);
-            }
-
-            do_action('unity/group_changed', $postId, $updatedGroup, self::$originalGroup);
-
-            self::$originalGroup = null;
-        } catch (Exception $e) {
-            self::$originalGroup = null;
-            \TsmlForUnity\Plugin::logError('Error checking for group changes: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
-        }
-    }
-
-    /**
-     * Handle group deletion (trash or permanent delete)
-     *
-     * Captures the group before it is removed and fires the
-     * unity/group_deleted hook so that listeners can react.
-     *
-     * @param int $postId The post ID being deleted or trashed
-     * @return void
-     */
+    /** Unity's name for {@see onDeleted()}. */
     public function onGroupDeleted(int $postId): void
     {
-        if (get_post_type($postId) !== TsmlGroupFields::POST_TYPE) {
-            return;
-        }
-
-        try {
-            $group = $this->repository->findById($postId);
-
-            \TsmlForUnity\Plugin::logDebug('Group deleted, firing unity/group_deleted hook for post ID: ' . $postId);
-
-            do_action('unity/group_deleted', $postId, $group);
-        } catch (Exception $e) {
-            // Group may already be partially removed; fire with null so
-            // listeners can still react to the deletion itself.
-            \TsmlForUnity\Plugin::logDebug('Error fetching group during deletion: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
-
-            do_action('unity/group_deleted', $postId, null);
-        }
+        $this->onDeleted($postId);
     }
 
-    /**
-     * Handle a group being hidden (post status set to private)
-     *
-     * Fires the unity/group_hidden hook when a group's publish state
-     * transitions to private.
-     *
-     * @param string $newStatus The new post status
-     * @param string $oldStatus The previous post status
-     * @param \WP_Post $post The post object
-     * @return void
-     */
-    public function onGroupHidden(string $newStatus, string $oldStatus, \WP_Post $post): void
+    /** Unity's name for {@see onHidden()}. */
+    public function onGroupHidden(string $newStatus, string $oldStatus, WP_Post $post): void
     {
-        if ($post->post_type !== TsmlGroupFields::POST_TYPE) {
-            return;
-        }
-
-        if ($newStatus !== 'private' || $oldStatus === 'private') {
-            return;
-        }
-
-        try {
-            $group = $this->repository->findById($post->ID);
-
-            \TsmlForUnity\Plugin::logDebug('Group hidden (set to private), firing unity/group_hidden hook for post ID: ' . $post->ID);
-
-            do_action('unity/group_hidden', $post->ID, $group);
-        } catch (Exception $e) {
-            // The repository may not return private posts; fire with null
-            // so listeners can still react.
-            \TsmlForUnity\Plugin::logDebug('Error fetching group during hide: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
-
-            do_action('unity/group_hidden', $post->ID, null);
-        }
+        $this->onHidden($newStatus, $oldStatus, $post);
     }
 
-    /**
-     * Check if a group has changed by comparing its properties
-     *
-     * @param Group $originalGroup The original group before changes
-     * @param Group $updatedGroup The updated group after changes
-     * @return bool True if the group has changed, false otherwise
-     */
-    private function hasGroupChanged(Group $originalGroup, Group $updatedGroup): bool
+    protected function postType(): string
     {
-        if ($originalGroup->getTitle() !== $updatedGroup->getTitle()) {
-            return true;
-        }
-
-        if ($originalGroup->getEmail() !== $updatedGroup->getEmail()) {
-            return true;
-        }
-
-        if ($originalGroup->getGroupNotes() !== $updatedGroup->getGroupNotes()) {
-            return true;
-        }
-
-        if ($originalGroup->getWebsite() !== $updatedGroup->getWebsite()) {
-            return true;
-        }
-
-        if ($originalGroup->getPhone() !== $updatedGroup->getPhone()) {
-            return true;
-        }
-
-        if ($originalGroup->getVenmo() !== $updatedGroup->getVenmo()) {
-            return true;
-        }
-
-        if ($originalGroup->getPaypal() !== $updatedGroup->getPaypal()) {
-            return true;
-        }
-
-        if ($originalGroup->getSquare() !== $updatedGroup->getSquare()) {
-            return true;
-        }
-
-        if ($originalGroup->getDistrictId() !== $updatedGroup->getDistrictId()) {
-            return true;
-        }
-
-        if ($originalGroup->getLastContact() !== $updatedGroup->getLastContact()) {
-            return true;
-        }
-
-        $originalMeetingIds = $this->getMeetingIds($originalGroup);
-        $updatedMeetingIds = $this->getMeetingIds($updatedGroup);
-
-        sort($originalMeetingIds);
-        sort($updatedMeetingIds);
-
-        if ($originalMeetingIds !== $updatedMeetingIds) {
-            return true;
-        }
-
-        if ($this->haveContactsChanged($originalGroup->getContacts(), $updatedGroup->getContacts())) {
-            return true;
-        }
-
-        return false;
+        return TsmlGroupFields::POST_TYPE;
     }
 
-    /**
-     * Check if contacts have changed by comparing arrays of Contact objects
-     *
-     * @param array<int, mixed> $originalContacts Original contacts
-     * @param array<int, mixed> $updatedContacts Updated contacts
-     * @return bool True if contacts have changed
-     */
-    private function haveContactsChanged(array $originalContacts, array $updatedContacts): bool
+    protected function hookPrefix(): string
     {
-        if (count($originalContacts) !== count($updatedContacts)) {
-            return true;
-        }
-
-        $normalize = function (array $contacts): array {
-            $keys = [];
-            foreach ($contacts as $contact) {
-                $keys[] = $contact->getName() . '|' . $contact->getEmail() . '|' . $contact->getPhone();
-            }
-            sort($keys);
-            return $keys;
-        };
-
-        return $normalize($originalContacts) !== $normalize($updatedContacts);
+        return 'unity/group';
     }
 
-    /**
-     * Extract meeting IDs from a group's meetings
-     *
-     * @param Group $group The group to extract meeting IDs from
-     * @return int[] Array of meeting IDs
-     */
-    private function getMeetingIds(Group $group): array
+    protected function find(int $postId): ?Group
     {
-        $ids = [];
-        foreach ($group->getMeetings() as $meeting) {
-            $ids[] = $meeting->getId();
-        }
-        return $ids;
+        return $this->repository->findById($postId);
+    }
+
+    protected function postTitle(object $record): string
+    {
+        return PostTitle::encode($record->getTitle());
+    }
+
+    protected function hasChanged(object $original, object $updated): bool
+    {
+        return $original->getTitle() !== $updated->getTitle()
+            || $original->getEmail() !== $updated->getEmail()
+            || $original->getGroupNotes() !== $updated->getGroupNotes()
+            || $original->getWebsite() !== $updated->getWebsite()
+            || $original->getPhone() !== $updated->getPhone()
+            || $original->getVenmo() !== $updated->getVenmo()
+            || $original->getPaypal() !== $updated->getPaypal()
+            || $original->getSquare() !== $updated->getSquare()
+            || $original->getDistrictId() !== $updated->getDistrictId()
+            || $original->getLastContact() !== $updated->getLastContact()
+            || self::meetingIds($original) !== self::meetingIds($updated)
+            || self::contacts($original) !== self::contacts($updated);
+    }
+
+    /** @return array<int, int> */
+    private static function meetingIds(Group $group): array
+    {
+        return self::sorted(array_map(
+            static fn ($meeting): int => $meeting->getId(),
+            array_values($group->getMeetings())
+        ));
+    }
+
+    /** @return array<int, string> */
+    private static function contacts(Group $group): array
+    {
+        return self::sorted(array_map(
+            static fn ($contact): string => "{$contact->getName()}|{$contact->getEmail()}|{$contact->getPhone()}",
+            array_values($group->getContacts())
+        ));
     }
 }

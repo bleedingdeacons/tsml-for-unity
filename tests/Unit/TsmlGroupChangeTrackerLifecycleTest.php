@@ -27,16 +27,11 @@ use WP_Post;
  * announces the event with null.
  */
 
-covers(\TsmlForUnity\Groups\TsmlGroupChangeTracker::class);
+covers(\TsmlForUnity\Groups\TsmlGroupChangeTracker::class, \TsmlForUnity\Support\AbstractPostChangeTracker::class);
 
 beforeEach(function () {
     $this->repository = $this->createMock(GroupRepository::class);
     $this->tracker = new TsmlGroupChangeTracker($this->repository);
-});
-
-afterEach(function () {
-    (new \ReflectionClass(TsmlGroupChangeTracker::class))
-        ->getProperty('originalGroup')->setValue(null, null);
 });
 
 function lifecycleGroup(): TsmlGroup

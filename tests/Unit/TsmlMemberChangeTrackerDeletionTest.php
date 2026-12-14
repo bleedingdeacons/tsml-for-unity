@@ -29,7 +29,7 @@ use Unity\Members\Interfaces\MemberRepository;
  * by stubbing do_action(), which Brain Monkey defines itself.
  */
 
-covers(\TsmlForUnity\Members\TsmlMemberChangeTracker::class);
+covers(\TsmlForUnity\Members\TsmlMemberChangeTracker::class, \TsmlForUnity\Support\AbstractPostChangeTracker::class);
 
 uses(ActionExpectations::class);
 

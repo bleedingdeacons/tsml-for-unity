@@ -16,18 +16,13 @@ use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingRepository;
  * Tests for TsmlIntergroupMeetingChangeTracker.
  */
 
-covers(\TsmlForUnity\IntergroupMeetings\TsmlIntergroupMeetingChangeTracker::class);
+covers(\TsmlForUnity\IntergroupMeetings\TsmlIntergroupMeetingChangeTracker::class, \TsmlForUnity\Support\AbstractPostChangeTracker::class);
 
 uses(ActionExpectations::class);
 
 beforeEach(function () {
     $this->repository = $this->createMock(IntergroupMeetingRepository::class);
     $this->tracker = new TsmlIntergroupMeetingChangeTracker($this->repository);
-});
-
-afterEach(function () {
-    (new \ReflectionClass(TsmlIntergroupMeetingChangeTracker::class))
-        ->getProperty('originalMeeting')->setValue(null, null);
 });
 
 function stubIntergroupMeetingPostTypeGuard(int $postId): void

@@ -23,7 +23,7 @@ use Unity\Members\Interfaces\MemberRepository;
  * branching between unity/member_created and unity/member_changing.
  */
 
-covers(\TsmlForUnity\Members\TsmlMemberChangeTracker::class);
+covers(\TsmlForUnity\Members\TsmlMemberChangeTracker::class, \TsmlForUnity\Support\AbstractPostChangeTracker::class);
 
 uses(ActionExpectations::class);
 
@@ -37,14 +37,6 @@ beforeEach(function () {
 
     $this->repository = $this->createMock(MemberRepository::class);
     $this->tracker = new TsmlMemberChangeTracker($this->repository);
-});
-
-afterEach(function () {
-    // Reset static state so test order can't leak originalMember /
-    // newMemberIds between cases.
-    $reflection = new \ReflectionClass(TsmlMemberChangeTracker::class);
-    $reflection->getProperty('originalMember')->setValue(null, null);
-    $reflection->getProperty('newMemberIds')->setValue(null, []);
 });
 
 /**
@@ -259,14 +251,14 @@ test('edit with no actual field changes fires no create or update event', functi
 // ─── onPostStatusTransition filters correctly ────────────────────
 
 /**
- * Inspect the static $newMemberIds map by reflection so each
+ * Inspect the $newMemberIds map by reflection so each
  * transition test can assert on the exact effect of the call.
  */
 function newMemberIds(): array
 {
     $r = new \ReflectionClass(TsmlMemberChangeTracker::class);
     $prop = $r->getProperty('newMemberIds');
-    return $prop->getValue();
+    return $prop->getValue(test()->tracker);
 }
 
 test('transition from auto draft to publish flags the post', function () {

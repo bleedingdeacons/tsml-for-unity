@@ -21,16 +21,11 @@ use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingRepository;
  * failure has to be contained rather than propagated.
  */
 
-covers(\TsmlForUnity\IntergroupMeetings\TsmlIntergroupMeetingChangeTracker::class);
+covers(\TsmlForUnity\IntergroupMeetings\TsmlIntergroupMeetingChangeTracker::class, \TsmlForUnity\Support\AbstractPostChangeTracker::class);
 
 beforeEach(function () {
     $this->repository = $this->createMock(IntergroupMeetingRepository::class);
     $this->tracker = new TsmlIntergroupMeetingChangeTracker($this->repository);
-});
-
-afterEach(function () {
-    (new \ReflectionClass(TsmlIntergroupMeetingChangeTracker::class))
-        ->getProperty('originalMeeting')->setValue(null, null);
 });
 
 function failingIntergroupMeeting(): IntergroupMeeting
