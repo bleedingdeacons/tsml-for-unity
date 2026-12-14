@@ -126,6 +126,8 @@ class TsmlMemberChangeTracker implements MemberChangeTracker
             return;
         }
 
+        self::$originalMember = null;
+
         try {
             self::$originalMember = $this->repository->findById($postId);
 
