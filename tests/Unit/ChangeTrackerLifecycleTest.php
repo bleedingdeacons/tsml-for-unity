@@ -19,6 +19,7 @@ use TsmlForUnity\Members\TsmlMemberFields;
 use TsmlForUnity\Positions\TsmlPosition;
 use TsmlForUnity\Positions\TsmlPositionChangeTracker;
 use TsmlForUnity\Positions\TsmlPositionFields;
+use TsmlForUnity\Support\AbstractPostChangeTracker;
 use TsmlForUnity\Tests\Support\PostLifecycle;
 use Unity\Groups\Interfaces\GroupRepository;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingRepository;
@@ -34,6 +35,7 @@ use Unity\Testing\Doubles\MemberStub;
  */
 
 covers(
+    AbstractPostChangeTracker::class,
     TsmlGroupChangeTracker::class,
     TsmlIntergroupMeetingChangeTracker::class,
     TsmlMemberChangeTracker::class,

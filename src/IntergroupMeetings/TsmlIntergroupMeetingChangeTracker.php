@@ -9,190 +9,62 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingChangeTracker;
+use TsmlForUnity\Support\AbstractPostChangeTracker;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeeting;
+use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingChangeTracker;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingRepository;
-use Exception;
-use function add_action;
-use function do_action;
-use function get_post;
-use function get_post_type;
-use function wp_update_post;
 
 /**
- * Class TsmlIntergroupMeetingChangeTracker
+ * Announces changes to intergroup meetings, as unity/intergroup_meeting_*.
  *
- * Tracks changes to intergroup meetings via ACF and fires lifecycle hooks
- * when actual changes are detected.
- *
- * Hooks fired:
- *   - unity/intergroup_meeting_before_save  (priority 1, before ACF writes)
- *   - unity/intergroup_meeting_changing     (only when fields actually differ)
- *   - unity/intergroup_meeting_changed      (always, after comparison)
- *   - unity/intergroup_meeting_deleted       (on trash or permanent delete)
+ * @extends AbstractPostChangeTracker<IntergroupMeeting>
  */
-class TsmlIntergroupMeetingChangeTracker implements IntergroupMeetingChangeTracker
+class TsmlIntergroupMeetingChangeTracker extends AbstractPostChangeTracker implements IntergroupMeetingChangeTracker
 {
-    private static ?IntergroupMeeting $originalMeeting = null;
-    private IntergroupMeetingRepository $repository;
-
-    /**
-     * Constructor
-     *
-     * @param IntergroupMeetingRepository $repository Repository for accessing intergroup meetings
-     */
-    public function __construct(IntergroupMeetingRepository $repository)
+    public function __construct(private readonly IntergroupMeetingRepository $repository)
     {
-        $this->repository = $repository;
-
-        add_action('acf/save_post', [$this, 'captureOriginalMeeting'], 1);
-        add_action('acf/save_post', [$this, 'checkForChanges'], 20);
-        add_action('before_delete_post', [$this, 'onIntergroupMeetingDeleted'], 10, 1);
-        add_action('wp_trash_post', [$this, 'onIntergroupMeetingDeleted'], 10, 1);
+        parent::__construct();
+        $this->watchRemoval();
     }
 
-    /**
-     * Capture the original intergroup meeting before ACF makes changes
-     *
-     * @param int $postId The post ID being saved
-     * @return void
-     */
+    /** Unity's name for {@see captureOriginal()}. */
     public function captureOriginalMeeting(int $postId): void
     {
-        if (get_post_type($postId) !== TsmlIntergroupMeetingFields::POST_TYPE) {
-            return;
-        }
-
-        self::$originalMeeting = null;
-
-        try {
-            self::$originalMeeting = $this->repository->findById($postId);
-
-            \TsmlForUnity\Plugin::logDebug('Original intergroup meeting captured for post ID: ' . $postId);
-
-            do_action('unity/intergroup_meeting_before_save', $postId, self::$originalMeeting);
-        } catch (Exception $e) {
-            \TsmlForUnity\Plugin::logError('Error capturing original intergroup meeting: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
-        }
+        $this->captureOriginal($postId);
     }
 
-    /**
-     * Check for changes after ACF has saved all fields
-     *
-     * @param int $postId The post ID being saved
-     * @return void
-     */
-    public function checkForChanges(int $postId): void
-    {
-        if (get_post_type($postId) !== TsmlIntergroupMeetingFields::POST_TYPE) {
-            return;
-        }
-
-        if (!self::$originalMeeting) {
-            \TsmlForUnity\Plugin::logDebug('No original intergroup meeting captured for comparison, post ID: ' . $postId);
-            return;
-        }
-
-        try {
-            $updatedMeeting = $this->repository->findById($postId);
-
-            if (!$updatedMeeting) {
-                \TsmlForUnity\Plugin::logError('Could not fetch updated intergroup meeting for post ID: ' . $postId);
-                self::$originalMeeting = null;
-                return;
-            }
-
-            if ($this->hasMeetingChanged(self::$originalMeeting, $updatedMeeting)) {
-                \TsmlForUnity\Plugin::logDebug('Changes detected in intergroup meeting ID: ' . $postId . ', firing unity/intergroup_meeting_changing hook');
-
-                // Sync the meeting title ACF field to the WordPress post title
-                $post = get_post($postId);
-                if ($post && $post->post_title !== $updatedMeeting->getTitle()) {
-                    wp_update_post([
-                        'ID' => $postId,
-                        'post_title' => $updatedMeeting->getTitle()
-                    ]);
-                }
-
-                do_action('unity/intergroup_meeting_changing', $updatedMeeting, self::$originalMeeting);
-            } else {
-                \TsmlForUnity\Plugin::logDebug('No changes detected in intergroup meeting ID: ' . $postId);
-            }
-
-            do_action('unity/intergroup_meeting_changed', $postId, $updatedMeeting, self::$originalMeeting);
-
-            self::$originalMeeting = null;
-        } catch (Exception $e) {
-            self::$originalMeeting = null;
-            \TsmlForUnity\Plugin::logError('Error checking for intergroup meeting changes: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
-        }
-    }
-
-    /**
-     * Handle intergroup meeting deletion (trash or permanent delete)
-     *
-     * Captures the intergroup meeting before it is removed and fires the
-     * unity/intergroup_meeting_deleted hook so that listeners can react.
-     *
-     * @param int $postId The post ID being deleted or trashed
-     * @return void
-     */
+    /** Unity's name for {@see onDeleted()}. */
     public function onIntergroupMeetingDeleted(int $postId): void
     {
-        if (get_post_type($postId) !== TsmlIntergroupMeetingFields::POST_TYPE) {
-            return;
-        }
-
-        try {
-            $meeting = $this->repository->findById($postId);
-
-            \TsmlForUnity\Plugin::logDebug('Intergroup meeting deleted, firing unity/intergroup_meeting_deleted hook for post ID: ' . $postId);
-
-            do_action('unity/intergroup_meeting_deleted', $postId, $meeting);
-        } catch (Exception $e) {
-            // Meeting may already be partially removed; fire with null so
-            // listeners can still react to the deletion itself.
-            \TsmlForUnity\Plugin::logDebug('Error fetching intergroup meeting during deletion: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
-
-            do_action('unity/intergroup_meeting_deleted', $postId, null);
-        }
+        $this->onDeleted($postId);
     }
 
-    /**
-     * Check if an intergroup meeting has changed by comparing its properties
-     *
-     * @param IntergroupMeeting $originalMeeting The original meeting before changes
-     * @param IntergroupMeeting $updatedMeeting The updated meeting after changes
-     * @return bool True if the meeting has changed, false otherwise
-     */
-    private function hasMeetingChanged(IntergroupMeeting $originalMeeting, IntergroupMeeting $updatedMeeting): bool
+    protected function postType(): string
     {
-        if ($originalMeeting->getTitle() !== $updatedMeeting->getTitle()) {
-            return true;
-        }
+        return TsmlIntergroupMeetingFields::POST_TYPE;
+    }
 
-        if ($originalMeeting->getDate() !== $updatedMeeting->getDate()) {
-            return true;
-        }
+    protected function hookPrefix(): string
+    {
+        return 'unity/intergroup_meeting';
+    }
 
-        $originalGroupAttendees = $originalMeeting->getGroupAttendees();
-        $updatedGroupAttendees = $updatedMeeting->getGroupAttendees();
-        sort($originalGroupAttendees);
-        sort($updatedGroupAttendees);
+    protected function find(int $postId): ?IntergroupMeeting
+    {
+        return $this->repository->findById($postId);
+    }
 
-        if ($originalGroupAttendees !== $updatedGroupAttendees) {
-            return true;
-        }
+    /** Stored as it was typed, unlike the other records' titles. */
+    protected function postTitle(object $record): string
+    {
+        return $record->getTitle();
+    }
 
-        $originalOfficers = $originalMeeting->getOfficersAttending();
-        $updatedOfficers = $updatedMeeting->getOfficersAttending();
-        sort($originalOfficers);
-        sort($updatedOfficers);
-
-        if ($originalOfficers !== $updatedOfficers) {
-            return true;
-        }
-
-        return false;
+    protected function hasChanged(object $original, object $updated): bool
+    {
+        return $original->getTitle() !== $updated->getTitle()
+            || $original->getDate() !== $updated->getDate()
+            || self::sorted($original->getGroupAttendees()) !== self::sorted($updated->getGroupAttendees())
+            || self::sorted($original->getOfficersAttending()) !== self::sorted($updated->getOfficersAttending());
     }
 }

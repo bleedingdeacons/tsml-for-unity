@@ -22,18 +22,13 @@ use Unity\Meetings\Interfaces\Meeting;
  * contact comparisons).
  */
 
-covers(\TsmlForUnity\Groups\TsmlGroupChangeTracker::class);
+covers(\TsmlForUnity\Groups\TsmlGroupChangeTracker::class, \TsmlForUnity\Support\AbstractPostChangeTracker::class);
 
 uses(ActionExpectations::class);
 
 beforeEach(function () {
     $this->repository = $this->createMock(GroupRepository::class);
     $this->tracker = new TsmlGroupChangeTracker($this->repository);
-});
-
-afterEach(function () {
-    (new \ReflectionClass(TsmlGroupChangeTracker::class))
-        ->getProperty('originalGroup')->setValue(null, null);
 });
 
 function stubGroupPostTypeGuard(int $postId): void

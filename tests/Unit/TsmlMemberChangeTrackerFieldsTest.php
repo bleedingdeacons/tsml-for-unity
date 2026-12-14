@@ -8,6 +8,7 @@ use Brain\Monkey\Functions;
 use function Brain\Monkey\Actions\expectDone;
 use Exception;
 use TsmlForUnity\Members\TsmlMemberChangeTracker;
+use TsmlForUnity\Support\AbstractPostChangeTracker;
 use TsmlForUnity\Members\TsmlMemberFields;
 use Unity\Testing\Doubles\MemberStub;
 use Unity\Members\Interfaces\MemberRepository;
@@ -24,7 +25,7 @@ use Unity\Members\ResponderCertification;
  * also what stops a field being quietly dropped from the chain later.
  */
 
-covers(\TsmlForUnity\Members\TsmlMemberChangeTracker::class);
+covers(\TsmlForUnity\Members\TsmlMemberChangeTracker::class, \TsmlForUnity\Support\AbstractPostChangeTracker::class);
 
 const MEMBER_FIELDS_POST_ID = 42;
 
@@ -43,12 +44,6 @@ beforeEach(function () {
     $this->tracker = new TsmlMemberChangeTracker($this->repository);
 });
 
-afterEach(function () {
-    $reflection = new \ReflectionClass(TsmlMemberChangeTracker::class);
-    $reflection->getProperty('originalMember')->setValue(null, null);
-    $reflection->getProperty('newMemberIds')->setValue(null, []);
-});
-
 /** post_title already matches, so the sync is a no-op. */
 function stubMemberFieldsTitleSyncIsNoop(string $existingTitle = ''): void
 {
@@ -57,11 +52,11 @@ function stubMemberFieldsTitleSyncIsNoop(string $existingTitle = ''): void
     Functions\expect('wp_update_post')->andReturn(MEMBER_FIELDS_POST_ID);
 }
 
-/** The tracker's static snapshot, or null once released. */
+/** The tracker's snapshot, or null once released. */
 function capturedSnapshot(): mixed
 {
-    return (new \ReflectionClass(TsmlMemberChangeTracker::class))
-        ->getProperty('originalMember')->getValue();
+    return (new \ReflectionClass(AbstractPostChangeTracker::class))
+        ->getProperty('original')->getValue(test()->tracker);
 }
 
 /**
@@ -278,9 +273,7 @@ test('a check that cannot reload the member clears the snapshot', function () {
 
     // The snapshot must be released, or the next save would diff
     // against a stale member.
-    $original = (new \ReflectionClass(TsmlMemberChangeTracker::class))
-        ->getProperty('originalMember')->getValue();
-    expect($original)->toBeNull();
+    expect(capturedSnapshot())->toBeNull();
 });
 
 test('a check failure clears the snapshot and is swallowed', function () {
@@ -293,7 +286,5 @@ test('a check failure clears the snapshot and is swallowed', function () {
     $this->tracker->captureOriginalMember(MEMBER_FIELDS_POST_ID);
     $this->tracker->checkForChanges(MEMBER_FIELDS_POST_ID);
 
-    $original = (new \ReflectionClass(TsmlMemberChangeTracker::class))
-        ->getProperty('originalMember')->getValue();
-    expect($original)->toBeNull('a failed check must not leave a stale snapshot');
+    expect(capturedSnapshot())->toBeNull('a failed check must not leave a stale snapshot');
 });

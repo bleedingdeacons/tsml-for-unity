@@ -25,16 +25,11 @@ use Unity\Positions\Interfaces\PositionRepository;
  * titles is the visible symptom when it regresses.
  */
 
-covers(\TsmlForUnity\Positions\TsmlPositionChangeTracker::class);
+covers(\TsmlForUnity\Positions\TsmlPositionChangeTracker::class, \TsmlForUnity\Support\AbstractPostChangeTracker::class);
 
 beforeEach(function () {
     $this->repository = $this->createMock(PositionRepository::class);
     $this->tracker = new TsmlPositionChangeTracker($this->repository);
-});
-
-afterEach(function () {
-    (new \ReflectionClass(TsmlPositionChangeTracker::class))
-        ->getProperty('originalPosition')->setValue(null, null);
 });
 
 function failingPosition(string $longName = 'Treasurer'): Position
