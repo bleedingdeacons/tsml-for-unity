@@ -241,7 +241,11 @@ function mockGdprFields(int $postId): void
  * a truthy array. Nothing stops both boxes being ticked; Yes wins.
  */
 test('the mentor checkbox is read by its ticked values', function (mixed $stored, bool $expected) {
-    mockDefaultFields(405, [TsmlMemberFields::FIELD_TELEPHONE_MENTOR => $stored]);
+    mockDefaultFields(405, [
+        TsmlMemberFields::FIELD_TELEPHONE_RESPONDER => true,
+        TsmlMemberFields::FIELD_RESPONDER_CERTIFICATION => 'Certified',
+        TsmlMemberFields::FIELD_TELEPHONE_MENTOR => $stored,
+    ]);
 
     expect($this->factory->createFromSource(405)->isTelephoneMentor())->toBe($expected);
 })->with([
@@ -252,6 +256,37 @@ test('the mentor checkbox is read by its ticked values', function (mixed $stored
     'never saved'   => [null, false],
     'empty string'  => ['', false],
 ]);
+
+/*
+ * ACF keeps the "yes" of a box it hides, so a stored mark outlives the
+ * certification that allowed it.
+ */
+test('a marked member who is not a certified responder is not a mentor', function (bool $responder, ?string $stage) {
+    mockDefaultFields(407, [
+        TsmlMemberFields::FIELD_TELEPHONE_RESPONDER => $responder,
+        TsmlMemberFields::FIELD_RESPONDER_CERTIFICATION => $stage,
+        TsmlMemberFields::FIELD_TELEPHONE_MENTOR => ['yes'],
+    ]);
+
+    expect($this->factory->createFromSource(407)->isTelephoneMentor())->toBeFalse();
+})->with([
+    'certification withdrawn'                => [true, 'Pending'],
+    'never certified'                        => [true, null],
+    'certified, but no longer a responder'   => [false, 'Certified'],
+]);
+
+test('a member cannot be created a mentor without being a certified responder', function () {
+    $uncertified = $this->factory->createNew(id: 0, telephoneResponder: true, telephoneMentor: true);
+    $certified = $this->factory->createNew(
+        id: 0,
+        telephoneResponder: true,
+        responderCertification: ResponderCertification::Certified,
+        telephoneMentor: true
+    );
+
+    expect($uncertified->isTelephoneMentor())->toBeFalse()
+        ->and($certified->isTelephoneMentor())->toBeTrue();
+});
 
 test('the assigned mentor is the first post in the relationship', function (mixed $stored, int $expected) {
     mockDefaultFields(406, [TsmlMemberFields::FIELD_ASSIGNED_MENTOR => $stored]);

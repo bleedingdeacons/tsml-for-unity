@@ -78,6 +78,23 @@ final class TsmlMemberFields
      */
     public const EXTENDED_VALUE_META_PREFIX = ExtendedValueMeta::PREFIX;
 
+    /**
+     * Whether a stored {@see self::FIELD_TELEPHONE_MENTOR} value says yes.
+     *
+     * The field is a Yes/No checkbox rather than a true/false field, so it
+     * returns the list of ticked values. An ordinary (bool) cast would read
+     * the default, ['no'], as true.
+     *
+     * Says only what was ticked. Whether the member *is* a mentor also takes
+     * a current certification; see {@see \Unity\Members\TelephoneMentor}.
+     *
+     * @param mixed $value Raw value as returned by get_field()
+     */
+    public static function isMarkedMentor(mixed $value): bool
+    {
+        return in_array('yes', (array) ($value ?: []), true);
+    }
+
     private function __construct()
     {
     }

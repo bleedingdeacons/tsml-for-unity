@@ -13,6 +13,7 @@ use Unity\Members\Interfaces\MemberFactory;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\PreferredContact;
 use Unity\Members\ResponderCertification;
+use Unity\Members\TelephoneMentor;
 use function get_field;
 use function get_the_title;
 
@@ -65,6 +66,14 @@ class TsmlMemberFactory implements MemberFactory
         // building the member rather than inline in the argument list.
         $landlineNumber = (string) (get_field(TsmlMemberFields::FIELD_LANDLINE_NUMBER, $id) ?? '');
 
+        // Likewise these two decide whether the member can be a mentor.
+        $telephoneResponder = (bool) (get_field(TsmlMemberFields::FIELD_TELEPHONE_RESPONDER, $id) ?? false);
+        // Radio field hidden by conditional logic unless the member is a
+        // telephone responder, so a non-responder reads back as None.
+        $responderCertification = ResponderCertification::fromAcfValue(
+            get_field(TsmlMemberFields::FIELD_RESPONDER_CERTIFICATION, $id)
+        );
+
         // Named arguments: the constructor takes 27 parameters, so a positional
         // call silently rebinds every argument after any parameter later
         // inserted into the middle of the signature. That has happened before.
@@ -90,19 +99,14 @@ class TsmlMemberFactory implements MemberFactory
                 $landlineNumber
             ),
             twelfthStepper: (bool) (get_field(TsmlMemberFields::FIELD_TWELFTH_STEPPER, $id) ?? false),
-            telephoneResponder: (bool) (get_field(TsmlMemberFields::FIELD_TELEPHONE_RESPONDER, $id) ?? false),
-            // Radio field hidden by conditional logic unless the member is a
-            // telephone responder, so a non-responder reads back as None.
-            responderCertification: ResponderCertification::fromAcfValue(
-                get_field(TsmlMemberFields::FIELD_RESPONDER_CERTIFICATION, $id)
-            ),
-            // A Yes/No checkbox rather than a true/false field, so it returns
-            // the list of ticked values. An ordinary (bool) cast would read
-            // the default, ['no'], as true.
-            telephoneMentor: in_array(
-                'yes',
-                (array) (get_field(TsmlMemberFields::FIELD_TELEPHONE_MENTOR, $id) ?: []),
-                true
+            telephoneResponder: $telephoneResponder,
+            responderCertification: $responderCertification,
+            // Being marked is not enough: the field keeps its "yes" when
+            // conditional logic hides it, so a lapsed mentor still has one.
+            telephoneMentor: TelephoneMentor::resolve(
+                TsmlMemberFields::isMarkedMentor(get_field(TsmlMemberFields::FIELD_TELEPHONE_MENTOR, $id)),
+                $telephoneResponder,
+                $responderCertification
             ),
             assignedMentor: self::firstPostId(get_field(TsmlMemberFields::FIELD_ASSIGNED_MENTOR, $id)),
             area: (string) (get_field(TsmlMemberFields::FIELD_AREA, $id) ?? ''),
@@ -206,7 +210,8 @@ class TsmlMemberFactory implements MemberFactory
             twelfthStepper: $twelfthStepper,
             telephoneResponder: $telephoneResponder,
             responderCertification: $responderCertification,
-            telephoneMentor: $telephoneMentor,
+            // Settled here for the same reason as the preferred contact.
+            telephoneMentor: TelephoneMentor::resolve($telephoneMentor, $telephoneResponder, $responderCertification),
             assignedMentor: $assignedMentor,
             area: $area,
             accepts: $accepts,

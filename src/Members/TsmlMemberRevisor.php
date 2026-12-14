@@ -14,6 +14,7 @@ use Unity\Members\Interfaces\Member;
 use Unity\Members\Interfaces\MemberRevisor;
 use Unity\Members\PreferredContact;
 use Unity\Members\ResponderCertification;
+use Unity\Members\TelephoneMentor;
 
 /**
  * TSML Member Revisor Implementation
@@ -118,8 +119,20 @@ class TsmlMemberRevisor implements MemberRevisor
             $revised->getLandlineNumber()
         );
 
-        return $resolved === $revised->getPreferredContact()
+        if ($resolved !== $revised->getPreferredContact()) {
+            $revised = $revised->with(['preferredContact' => $resolved]);
+        }
+
+        // Withdrawing a mentor's certification ends their mentoring in the
+        // same way: the caller names one field, and the other follows it.
+        $mentor = TelephoneMentor::resolve(
+            $revised->isTelephoneMentor(),
+            $revised->isTelephoneResponder(),
+            $revised->getResponderCertification()
+        );
+
+        return $mentor === $revised->isTelephoneMentor()
             ? $revised
-            : $revised->with(['preferredContact' => $resolved]);
+            : $revised->with(['telephoneMentor' => $mentor]);
     }
 }
