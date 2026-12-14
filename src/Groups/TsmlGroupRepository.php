@@ -10,125 +10,45 @@ if (!defined('ABSPATH')) {
 }
 
 use Exception;
-use TsmlForUnity\ExtendedValues\ExtendedValueMeta;
+use TsmlForUnity\Repositories\AbstractPostRepository;
 use TsmlForUnity\Support\PostTitle;
 use Unity\Groups\Interfaces\Group;
 use Unity\Groups\Interfaces\GroupFactory;
 use Unity\Groups\Interfaces\GroupRepository;
-use function get_posts;
 use function is_wp_error;
 use function update_field;
 use function wp_insert_post;
-use function wp_parse_args;
 use function wp_update_post;
 
 /**
  * TSML Group Repository class
+ *
+ * @extends AbstractPostRepository<Group>
  */
-class TsmlGroupRepository implements GroupRepository
+class TsmlGroupRepository extends AbstractPostRepository implements GroupRepository
 {
-    private GroupFactory $factory;
-
-    /**
-     * TsmlGroupRepository constructor
-     *
-     * @param GroupFactory $factory The group factory
-     */
-    public function __construct(GroupFactory $factory)
+    public function __construct(private readonly GroupFactory $factory)
     {
-        $this->factory = $factory;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function findById(int $id): ?Group
+    protected function postType(): string
+    {
+        return TsmlGroupFields::POST_TYPE;
+    }
+
+    protected function hydrate(int $id): ?Group
     {
         return $this->factory->createFromSource($id);
     }
 
-    /**
-     * Find the one group carrying a Unity extended value
-     *
-     * Queries the post meta {@see ExtendedValueMeta} writes it to. Two are
-     * asked for so that a value shared by more than one group is seen, and
-     * answered with null rather than whichever came first.
-     *
-     * @param string $key
-     * @param string $value
-     * @return Group|null
-     */
+    public function findById(int $id): ?Group
+    {
+        return parent::findById($id);
+    }
+
     public function findByValue(string $key, string $value): ?Group
     {
-        $clause = ExtendedValueMeta::clause($key, $value);
-
-        if ($value === '') {
-            return null;
-        }
-
-        // posts_per_page, not numberposts: the defaults set posts_per_page, and
-        // get_posts() only reads numberposts when posts_per_page is empty.
-        $found = $this->findAll([
-            'posts_per_page' => 2,
-            'meta_query' => [$clause],
-        ]);
-
-        return count($found) === 1 ? $found[0] : null;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function findAll(array $args = []): array
-    {
-        $defaultArgs = [
-            'post_type' => TsmlGroupFields::POST_TYPE,
-            'posts_per_page' => -1,
-            'post_status' => 'publish',
-        ];
-
-        $queryArgs = wp_parse_args($args, $defaultArgs);
-        $posts = get_posts($queryArgs);
-        $groups = [];
-
-        foreach ($posts as $post) {
-            // $args is caller-supplied, so 'fields' => 'ids' can reach here and
-            // make get_posts() return plain ints rather than post objects.
-            // See TsmlLocationRepository::findAll() on is_object().
-            $postId = is_object($post) ? (int) $post->ID : (int) $post;
-            if ($postId <= 0) {
-                continue;
-            }
-            $group = $this->factory->createFromSource($postId);
-            if ($group !== null) {
-                $groups[] = $group;
-            }
-        }
-
-        return $groups;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function count(array $args = []): int
-    {
-        $defaultArgs = [
-            'post_type' => TsmlGroupFields::POST_TYPE,
-            'posts_per_page' => -1,
-            'post_status' => 'publish',
-            'fields' => 'ids',
-        ];
-
-        $queryArgs = wp_parse_args($args, $defaultArgs);
-
-        // Force lightweight ID-only query regardless of caller args
-        $queryArgs['fields'] = 'ids';
-        $queryArgs['posts_per_page'] = -1;
-
-        $posts = get_posts($queryArgs);
-
-        return is_array($posts) ? count($posts) : 0;
+        return parent::findByValue($key, $value);
     }
 
     /**
