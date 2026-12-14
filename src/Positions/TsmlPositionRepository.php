@@ -111,12 +111,19 @@ class TsmlPositionRepository implements PositionRepository
     {
         $defaultArgs = [
             'post_type' => TsmlPositionFields::POST_TYPE,
-            'posts_per_page' => -1,
             'post_status' => 'publish',
-            'fields' => 'ids',
         ];
 
         $queryArgs = wp_parse_args($args, $defaultArgs);
+
+        // An ID-only query for every match, whatever the caller passed: the
+        // same arguments often go to findAll(), and its page size must not
+        // turn the total into the size of one page. posts_per_page rather than
+        // numberposts, which get_posts() ignores when both are set; at -1
+        // WordPress ignores paged and offset too.
+        $queryArgs['fields'] = 'ids';
+        $queryArgs['posts_per_page'] = -1;
+
         $posts = get_posts($queryArgs);
 
         return is_array($posts) ? count($posts) : 0;

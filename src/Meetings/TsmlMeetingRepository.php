@@ -101,16 +101,7 @@ class TsmlMeetingRepository implements MeetingRepository
 
         $args = array_merge($defaults, $args);
 
-        $posts = get_posts($args);
-        // get_posts() returns int[] rather than WP_Post[] when the caller
-        // passes 'fields' => 'ids', and these args are merged over the
-        // defaults so a caller can do exactly that. Filtering to WP_Post
-        // is a real guard, not a cast to satisfy the analyser: without it
-        // the property access below is a fatal error on an int. Surfaced
-        // by php-stubs/wordpress-stubs v7.1.0, which models the
-        // conditional return type that v6.9.4 did not.
-        $posts = array_filter($posts, static fn ($post): bool => $post instanceof \WP_Post);
-        return $this->createMeetingsFromPosts($posts);
+        return $this->createMeetingsFromPosts(get_posts($args));
     }
 
     /**
@@ -226,13 +217,19 @@ class TsmlMeetingRepository implements MeetingRepository
         $defaults = [
             'post_type'      => TsmlMeetingFields::POST_TYPE,
             'post_status'    => 'publish',
-            'posts_per_page' => -1,
-            'fields'         => 'ids',
             'orderby'        => 'title',
             'order'          => 'ASC',
         ];
 
         $args = array_merge($defaults, $args);
+
+        // An ID-only query for every match, whatever the caller passed: the
+        // same arguments often go to findAll(), and its page size must not
+        // turn the total into the size of one page. posts_per_page rather than
+        // numberposts, which get_posts() ignores when both are set; at -1
+        // WordPress ignores paged and offset too.
+        $args['fields'] = 'ids';
+        $args['posts_per_page'] = -1;
 
         $posts = get_posts($args);
         return count($posts);
@@ -269,7 +266,11 @@ class TsmlMeetingRepository implements MeetingRepository
     /**
      * Create Meeting objects from an array of WordPress posts.
      *
-     * @param \WP_Post[] $posts Array of WordPress post objects
+     * The arguments behind $posts are caller-supplied, so 'fields' => 'ids'
+     * can make get_posts() return plain ints. Those are looked up rather than
+     * dropped: the caller still asked for meetings.
+     *
+     * @param array<int, \WP_Post|int> $posts WordPress post objects, or their IDs
      * @return Meeting[] Array of Meeting objects
      */
     private function createMeetingsFromPosts(array $posts): array
@@ -277,7 +278,9 @@ class TsmlMeetingRepository implements MeetingRepository
         $meetings = [];
 
         foreach ($posts as $post) {
-            $meeting = $this->createMeetingFromPost($post);
+            $meeting = $post instanceof \WP_Post
+                ? $this->createMeetingFromPost($post)
+                : $this->findById((int) $post);
             if ($meeting !== null) {
                 $meetings[] = $meeting;
             }
