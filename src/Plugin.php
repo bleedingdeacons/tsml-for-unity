@@ -98,15 +98,37 @@ use Unity\PrivacyPolicies\Interfaces\PrivacyPolicyRepository;
 /**
  * Main Plugin Class
  *
- * Handles factory registration/retrieval.
+ * Handles Unity availability checks and factory registration/retrieval.
  */
 class Plugin
 {
-    use \Unity\Logger\HasLogger;
+    use \TsmlForUnity\Logger\HasLogger;
 
     protected static function logChannel(): string
     {
         return 'tsml-for-unity';
+    }
+
+    /**
+     * The oldest Unity this plugin works with.
+     *
+     * Everything below is registered against Unity's contracts without
+     * looking for them first, so raise this whenever a release starts to
+     * use something Unity has only just gained.
+     */
+    public const MINIMUM_UNITY_VERSION = '2.500.0';
+
+    /** Whether a Unity this plugin can work with is running. */
+    public static function unityIsAvailable(): bool
+    {
+        // Undefined when Unity is not active, or its kill switch is on.
+        return self::supportsUnity(defined('UNITY_VERSION') ? (string) UNITY_VERSION : null);
+    }
+
+    /** @param string|null $version Null when there is no Unity */
+    public static function supportsUnity(?string $version): bool
+    {
+        return $version !== null && version_compare($version, self::MINIMUM_UNITY_VERSION, '>=');
     }
 
     /**

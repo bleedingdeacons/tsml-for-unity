@@ -62,6 +62,22 @@ afterEach(function () {
     $GLOBALS['wpdb'] = $this->previousWpdb;
 });
 
+// ─── the Unity this plugin needs ────────────────────────────────
+test('only a new enough Unity is supported', function (?string $version, bool $supported) {
+    expect(Plugin::supportsUnity($version))->toBe($supported);
+})->with([
+    'none, or stood down by its kill switch' => [null, false],
+    'too old' => ['2.104.0', false],
+    'too old, though it sorts later as text' => ['2.99.9', false],
+    'the minimum' => [Plugin::MINIMUM_UNITY_VERSION, true],
+    'a later fix' => ['2.500.1', true],
+    'a later feature' => ['2.501.0', true],
+]);
+
+test('the running Unity is read from the version it declares', function () {
+    expect(Plugin::unityIsAvailable())->toBe(Plugin::supportsUnity(UNITY_VERSION));
+});
+
 // ─── registerWithUnity ──────────────────────────────────────────
 it('registers the core factories and repositories', function () {
     Plugin::registerWithUnity($this->container);
@@ -177,8 +193,11 @@ test('a field map is stored for each configured contract', function () {
 /*
  * The plugin logs under its own channel name.
  *
- * Asserted directly rather than through wp_log(), which this suite leaves
- * undefined.
+ * Asserted directly rather than through wp_log(). It used to be covered
+ * only incidentally: HasLoggerTest defined wp_log() and the definition
+ * leaked into every later test in the process, so Plugin::logChannel()
+ * ran as a side effect. That test is isolated now, so the channel name
+ * needs saying out loud.
  */
 it('logs under its own channel', function () {
     $logChannel = new \ReflectionMethod(Plugin::class, 'logChannel');
