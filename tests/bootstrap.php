@@ -13,7 +13,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 // vendor/bin/phpunit does and PHPUnit's separate-process template reads to
 // load Composer in the child. Without it the child has no autoloader at all,
 // and every #[RunInSeparateProcess] test dies before it starts — which is what
-// AcfFieldKeyResolverResolveTest and HasLoggerTest need, since a function
+// AcfFieldKeyResolverResolveTest needs, since a function
 // Brain Monkey has defined cannot be undefined.
 if (!defined('PHPUNIT_COMPOSER_INSTALL')) {
     define('PHPUNIT_COMPOSER_INSTALL', dirname(__DIR__) . '/vendor/autoload.php');
@@ -117,8 +117,7 @@ require_once __DIR__ . '/stubs/wordpress.php';
 //
 // Only the `wordpress` group:
 //
-//   - `sentinel` would replace the Sentinel_Log_Channel in stubs/wordpress.php,
-//     which records level/message pairs in the shape HasLoggerTest asserts on.
+//   - `sentinel` would define wp_log(), whose absence the suite relies on.
 //   - `acf` must stay out. Several tests cover the ACF-unavailable branch by
 //     asserting acf_get_field() is *absent*, and a function, once defined,
 //     stays defined for the life of the process. Tests that need ACF present
