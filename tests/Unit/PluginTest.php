@@ -189,18 +189,3 @@ test('a field map is stored for each configured contract', function () {
         expect($map)->not->toBeEmpty($key . ' should have a non-empty field map');
     }
 });
-
-/*
- * The plugin logs under its own channel name.
- *
- * Asserted directly rather than through wp_log(). It used to be covered
- * only incidentally: HasLoggerTest defined wp_log() and the definition
- * leaked into every later test in the process, so Plugin::logChannel()
- * ran as a side effect. That test is isolated now, so the channel name
- * needs saying out loud.
- */
-it('logs under its own channel', function () {
-    $logChannel = new \ReflectionMethod(Plugin::class, 'logChannel');
-
-    expect($logChannel->invoke(null))->toBe('tsml-for-unity');
-});

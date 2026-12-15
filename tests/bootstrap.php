@@ -117,8 +117,6 @@ require_once __DIR__ . '/stubs/wordpress.php';
 //
 // Only the `wordpress` group:
 //
-//   - `sentinel` would replace the Sentinel_Log_Channel in stubs/wordpress.php,
-//     which records level/message pairs in the shape HasLoggerTest asserts on.
 //   - `acf` must stay out. Several tests cover the ACF-unavailable branch by
 //     asserting acf_get_field() is *absent*, and a function, once defined,
 //     stays defined for the life of the process. Tests that need ACF present
@@ -130,6 +128,14 @@ require_once __DIR__ . '/stubs/wordpress.php';
 // them inside its own setUp(), which is why every test extends
 // TsmlForUnity\Tests\TestCase.
 Bootstrap::load(['wordpress']);
+
+// What the code under test logs is kept in WpState::$logs, as [channel, level,
+// message, context], and emptied before each test.
+\Scribe\LoggerRegistry::bind(new \Scribe\CallbackProvider(
+    static function (string $channel, string $level, string $message, array $context): void {
+        \BleedingDeacons\WpMocks\WpState::$logs[] = [$channel, $level, $message, $context];
+    }
+));
 
 // wp_json_encode() used to be declared here, for the error-logging paths that
 // reach for it. The shared layer above defines the same thing — json_encode()

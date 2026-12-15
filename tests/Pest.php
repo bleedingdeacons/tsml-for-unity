@@ -13,7 +13,7 @@ declare(strict_types=1);
 // reached WordPress-registering code without it would find none of them
 // defined, so the whole directory is bound here.
 //
-// Two files stay PHPUnit classes rather than Pest closures, because they need
+// One file stays a PHPUnit class rather than Pest closures, because it needs
 // #[RunInSeparateProcess] and Pest refuses process isolation outright:
 //
 //   - AcfFieldKeyResolverResolveTest: setting a Brain Monkey expectation on
@@ -21,11 +21,9 @@ declare(strict_types=1);
 //     defined for the life of the process — which would break
 //     AcfFieldKeyResolverTest, which covers the ACF-unavailable branch by
 //     asserting the function is absent.
-//   - HasLoggerTest: the same, for wp_log(), whose absence the rest of the
-//     suite relies on.
 //
-// Each also holds a test or two that need no isolation; they stay with the
-// file rather than splitting it. Pest runs both classes as they are. See
+// It also holds a test or two that need no isolation; they stay with the
+// file rather than splitting it. Pest runs the class as it is. See
 // tests/bootstrap.php for the one thing that takes: PHPUNIT_COMPOSER_INSTALL.
 //
 // All the specs share one namespace, TsmlForUnity\Tests\Unit, so their

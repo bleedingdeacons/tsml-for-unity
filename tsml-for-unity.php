@@ -30,6 +30,13 @@ define('TSML_FOR_UNITY_VERSION', $tsml_for_unity_plugin_data['Version']);
 define('TSML_FOR_UNITY_PATH', plugin_dir_path(__FILE__));
 define('TSML_FOR_UNITY_URL', plugin_dir_url(__FILE__));
 
+// Composer's autoloader, which the production build ships in vendor/. It
+// supplies Scribe, the library TSML for Unity logs through.
+$tsml_for_unity_autoloader = TSML_FOR_UNITY_PATH . 'vendor/autoload.php';
+if (file_exists($tsml_for_unity_autoloader)) {
+    require_once $tsml_for_unity_autoloader;
+}
+
 // Autoloader for TsmlForUnity namespace
 spl_autoload_register(function ($class) {
     try {
@@ -48,12 +55,12 @@ spl_autoload_register(function ($class) {
             require $file;
         }
     } catch (\Exception $e) {
-        function_exists('wp_log')
-            ? wp_log('tsml-for-unity')->error('TSML for Unity Autoloader Error: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()])
+        class_exists(\Scribe\LoggerRegistry::class)
+            ? \Scribe\LoggerRegistry::channel('tsml-for-unity')->error('TSML for Unity Autoloader Error: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()])
             : error_log('TSML for Unity Autoloader Error: ' . $e->getMessage());
     } catch (\Throwable $e) {
-        function_exists('wp_log')
-            ? wp_log('tsml-for-unity')->critical('TSML for Unity Autoloader Fatal Error: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()])
+        class_exists(\Scribe\LoggerRegistry::class)
+            ? \Scribe\LoggerRegistry::channel('tsml-for-unity')->critical('TSML for Unity Autoloader Fatal Error: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()])
             : error_log('TSML for Unity Autoloader Fatal Error: ' . $e->getMessage());
     }
 });
@@ -76,8 +83,8 @@ add_action('unity/loaded', function ($container) {
          */
         do_action('tsml_for_unity/loaded');
     } catch (\Exception $e) {
-        function_exists('wp_log')
-            ? wp_log('tsml-for-unity')->error('TSML for Unity Plugin Initialization Error: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()])
+        class_exists(\Scribe\LoggerRegistry::class)
+            ? \Scribe\LoggerRegistry::channel('tsml-for-unity')->error('TSML for Unity Plugin Initialization Error: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()])
             : error_log('TSML for Unity Plugin Initialization Error: ' . $e->getMessage());
 
         if (is_admin()) {
@@ -92,8 +99,8 @@ add_action('unity/loaded', function ($container) {
 
         return;
     } catch (\Throwable $e) {
-        function_exists('wp_log')
-            ? wp_log('tsml-for-unity')->critical('TSML for Unity Plugin Fatal Error: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()])
+        class_exists(\Scribe\LoggerRegistry::class)
+            ? \Scribe\LoggerRegistry::channel('tsml-for-unity')->critical('TSML for Unity Plugin Fatal Error: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()])
             : error_log('TSML for Unity Plugin Fatal Error: ' . $e->getMessage());
 
         if (is_admin()) {
@@ -154,12 +161,12 @@ add_action('unity/register_services', function ($container) {
 
         \TsmlForUnity\Plugin::registerWithUnity($container);
     } catch (\Exception $e) {
-        function_exists('wp_log')
-            ? wp_log('tsml-for-unity')->error('TSML for Unity Registration Error: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()])
+        class_exists(\Scribe\LoggerRegistry::class)
+            ? \Scribe\LoggerRegistry::channel('tsml-for-unity')->error('TSML for Unity Registration Error: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()])
             : error_log('TSML for Unity Registration Error: ' . $e->getMessage());
     } catch (\Throwable $e) {
-        function_exists('wp_log')
-            ? wp_log('tsml-for-unity')->critical('TSML for Unity Registration Fatal Error: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()])
+        class_exists(\Scribe\LoggerRegistry::class)
+            ? \Scribe\LoggerRegistry::channel('tsml-for-unity')->critical('TSML for Unity Registration Fatal Error: ' . $e->getMessage(), ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()])
             : error_log('TSML for Unity Registration Fatal Error: ' . $e->getMessage());
     }
 });
