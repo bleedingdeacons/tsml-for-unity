@@ -102,7 +102,7 @@ use Unity\PrivacyPolicies\Interfaces\PrivacyPolicyRepository;
  */
 class Plugin
 {
-    use \TsmlForUnity\Logger\HasLogger;
+    use \Scribe\HasLogger;
 
     protected static function logChannel(): string
     {
