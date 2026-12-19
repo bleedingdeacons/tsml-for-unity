@@ -32,10 +32,10 @@ final class TsmlMemberFields
     public const FIELD_TWELFTH_STEPPER = 'home-layout-group_is-twelfth-stepper';
     public const FIELD_TELEPHONE_RESPONDER = 'service-layout-group_is-telephone-responder';
     public const FIELD_RESPONDER_CERTIFICATION = 'service-layout-group_responder-certification';
-    /** Whether the member is a mentor: a Yes/No checkbox, not a true/false field. */
-    public const FIELD_TELEPHONE_MENTOR = 'service-layout-group_is-telephone-mentor';
-    /** The member's own mentor, labelled "Assigned Mentor" in the admin. */
-    public const FIELD_ASSIGNED_MENTOR = 'service-layout-group_telephone-mentor';
+    /** Whether the member is a panellist: a Yes/No checkbox, not a true/false field. */
+    public const FIELD_TELEPHONE_PANELLIST = 'service-layout-group_is-telephone-panellist';
+    /** The member's own panellist, labelled "Assigned Panellist" in the admin. */
+    public const FIELD_ASSIGNED_PANELLIST = 'service-layout-group_telephone-panellist';
     public const FIELD_AREA = 'home-layout-group_member-area';
     public const FIELD_ACCEPTS = 'home-layout-group_member-accepts';
     public const FIELD_MEETING_PO = 'home-layout-group_meeting_po';
@@ -58,8 +58,8 @@ final class TsmlMemberFields
     public const KEY_TWELFTH_STEPPER = 'field_6a01f55ebbad1';
     public const KEY_TELEPHONE_RESPONDER = 'field_6a0b8f2fa3e88';
     public const KEY_RESPONDER_CERTIFICATION = 'field_6a5a5d9e7dcec';
-    public const KEY_TELEPHONE_MENTOR = 'field_6b1ef0a4b6b2b';
-    public const KEY_ASSIGNED_MENTOR = 'field_6b1ef1fc51902';
+    public const KEY_TELEPHONE_PANELLIST = 'field_6b1ef0a4b6b2b';
+    public const KEY_ASSIGNED_PANELLIST = 'field_6b1ef1fc51902';
     public const KEY_AREA = 'field_6a01f07243661';
     public const KEY_ACCEPTS = 'field_6a01f2aff213e';
 
@@ -79,18 +79,18 @@ final class TsmlMemberFields
     public const EXTENDED_VALUE_META_PREFIX = ExtendedValueMeta::PREFIX;
 
     /**
-     * Whether a stored {@see self::FIELD_TELEPHONE_MENTOR} value says yes.
+     * Whether a stored {@see self::FIELD_TELEPHONE_PANELLIST} value says yes.
      *
      * The field is a Yes/No checkbox rather than a true/false field, so it
      * returns the list of ticked values. An ordinary (bool) cast would read
      * the default, ['no'], as true.
      *
-     * Says only what was ticked. Whether the member *is* a mentor also takes
-     * a current certification; see {@see \Unity\Members\TelephoneMentor}.
+     * Says only what was ticked. Whether the member *is* a panellist also takes
+     * a current certification; see {@see \Unity\Members\TelephonePanellist}.
      *
      * @param mixed $value Raw value as returned by get_field()
      */
-    public static function isMarkedMentor(mixed $value): bool
+    public static function isMarkedPanellist(mixed $value): bool
     {
         return in_array('yes', (array) ($value ?: []), true);
     }

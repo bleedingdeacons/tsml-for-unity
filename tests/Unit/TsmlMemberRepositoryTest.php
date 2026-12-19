@@ -373,14 +373,14 @@ test('update writes mobile when the preference has no landline behind it', funct
         ->and($captured[TsmlMemberFields::FIELD_PREFERRED_CONTACT])->toBe('Mobile');
 });
 
-test('update writes the mentor fields', function (bool $isMentor, array $stored) {
+test('update writes the panellist fields', function (bool $isPanellist, array $stored) {
     $postId = 5102;
     $member = new MemberStub(
         id: $postId,
         telephoneResponder: true,
         responderCertification: ResponderCertification::Certified,
-        telephoneMentor: $isMentor,
-        assignedMentor: 77
+        telephonePanellist: $isPanellist,
+        assignedPanellist: 77
     );
 
     stubExistingPost($postId);
@@ -393,20 +393,20 @@ test('update writes the mentor fields', function (bool $isMentor, array $stored)
     $this->repository->update($member);
 
     // ACF stores the checkbox's ticked values, not a boolean.
-    expect($captured[TsmlMemberFields::FIELD_TELEPHONE_MENTOR])->toBe($stored)
-        ->and($captured[TsmlMemberFields::FIELD_ASSIGNED_MENTOR])->toBe(77);
+    expect($captured[TsmlMemberFields::FIELD_TELEPHONE_PANELLIST])->toBe($stored)
+        ->and($captured[TsmlMemberFields::FIELD_ASSIGNED_PANELLIST])->toBe(77);
 })->with([
-    'a mentor'     => [true, ['yes']],
-    'not a mentor' => [false, ['no']],
+    'a panellist'     => [true, ['yes']],
+    'not a panellist' => [false, ['no']],
 ]);
 
 /*
  * A Member built by hand can still claim to be one, and what is stored is what
  * the admin form reads back.
  */
-test('update never stores an uncertified member as a mentor', function () {
+test('update never stores an uncertified member as a panellist', function () {
     $postId = 5103;
-    $member = new TsmlMember(id: $postId, telephoneResponder: true, telephoneMentor: true);
+    $member = new TsmlMember(id: $postId, telephoneResponder: true, telephonePanellist: true);
 
     stubExistingPost($postId);
     $this->factory->method('createFromSource')->willReturn($member);
@@ -417,7 +417,7 @@ test('update never stores an uncertified member as a mentor', function () {
 
     $this->repository->update($member);
 
-    expect($captured[TsmlMemberFields::FIELD_TELEPHONE_MENTOR])->toBe(['no']);
+    expect($captured[TsmlMemberFields::FIELD_TELEPHONE_PANELLIST])->toBe(['no']);
 });
 
 // ─── findByValue() ──────────────────────────────────────────────

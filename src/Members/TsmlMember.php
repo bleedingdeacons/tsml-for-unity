@@ -50,8 +50,8 @@ class TsmlMember implements Member
      * @param bool               $twelfthStepper           Available for 12th-step calls
      * @param bool               $telephoneResponder       Available as a telephone responder
      * @param ResponderCertification $responderCertification Certification stage; None unless a responder
-     * @param bool               $telephoneMentor          Mentors other telephone responders
-     * @param int                $assignedMentor           Member post ID of their own mentor, 0 if none
+     * @param bool               $telephonePanellist       Panellist for other telephone responders
+     * @param int                $assignedPanellist        Member post ID of their own panellist, 0 if none
      * @param string             $area                     Geographic area covered
      * @param array<int, string> $accepts                  Forms of contact accepted
      * @param bool               $gdprAccepted             GDPR acceptance flag
@@ -79,8 +79,8 @@ class TsmlMember implements Member
         private readonly bool $twelfthStepper = false,
         private readonly bool $telephoneResponder = false,
         private readonly ResponderCertification $responderCertification = ResponderCertification::None,
-        private readonly bool $telephoneMentor = false,
-        private readonly int $assignedMentor = 0,
+        private readonly bool $telephonePanellist = false,
+        private readonly int $assignedPanellist = 0,
         private readonly string $area = '',
         private readonly array $accepts = [],
         private readonly bool $gdprAccepted = false,
@@ -120,8 +120,8 @@ class TsmlMember implements Member
             'twelfthStepper'             => $this->twelfthStepper,
             'telephoneResponder'         => $this->telephoneResponder,
             'responderCertification'     => $this->responderCertification,
-            'telephoneMentor'            => $this->telephoneMentor,
-            'assignedMentor'             => $this->assignedMentor,
+            'telephonePanellist'         => $this->telephonePanellist,
+            'assignedPanellist'          => $this->assignedPanellist,
             'area'                       => $this->area,
             'accepts'                    => $this->accepts,
             'gdprAccepted'               => $this->gdprAccepted,
@@ -237,14 +237,14 @@ class TsmlMember implements Member
         return $this->responderCertification;
     }
 
-    public function isTelephoneMentor(): bool
+    public function isTelephonePanellist(): bool
     {
-        return $this->telephoneMentor;
+        return $this->telephonePanellist;
     }
 
-    public function getAssignedMentor(): int
+    public function getAssignedPanellist(): int
     {
-        return $this->assignedMentor;
+        return $this->assignedPanellist;
     }
 
     public function getArea(): string

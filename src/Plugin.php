@@ -116,7 +116,7 @@ class Plugin
      * looking for them first, so raise this whenever a release starts to
      * use something Unity has only just gained.
      */
-    public const MINIMUM_UNITY_VERSION = '2.500.0';
+    public const MINIMUM_UNITY_VERSION = '2.503.0';
 
     /** Whether a Unity this plugin can work with is running. */
     public static function unityIsAvailable(): bool

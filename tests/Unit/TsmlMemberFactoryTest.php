@@ -56,8 +56,8 @@ it('creates member with basic fields', function () {
         TsmlMemberFields::FIELD_TWELFTH_STEPPER => true,
         TsmlMemberFields::FIELD_TELEPHONE_RESPONDER => true,
         TsmlMemberFields::FIELD_RESPONDER_CERTIFICATION => 'Certified',
-        TsmlMemberFields::FIELD_TELEPHONE_MENTOR => ['yes'],
-        TsmlMemberFields::FIELD_ASSIGNED_MENTOR => [new \WP_Post(['ID' => 77, 'post_type' => 'intergroup-member'])],
+        TsmlMemberFields::FIELD_TELEPHONE_PANELLIST => ['yes'],
+        TsmlMemberFields::FIELD_ASSIGNED_PANELLIST => [new \WP_Post(['ID' => 77, 'post_type' => 'intergroup-member'])],
         TsmlMemberFields::FIELD_AREA => 'North London',
         TsmlMemberFields::FIELD_ACCEPTS => ['phone', 'email'],
     ]);
@@ -84,8 +84,8 @@ it('creates member with basic fields', function () {
         ->and($member->isTwelfthStepper())->toBeTrue()
         ->and($member->isTelephoneResponder())->toBeTrue()
         ->and($member->getResponderCertification())->toBe(ResponderCertification::Certified)
-        ->and($member->isTelephoneMentor())->toBeTrue()
-        ->and($member->getAssignedMentor())->toBe(77)
+        ->and($member->isTelephonePanellist())->toBeTrue()
+        ->and($member->getAssignedPanellist())->toBe(77)
         ->and($member->getArea())->toBe('North London')
         ->and($member->getAccepts())->toBe(['phone', 'email']);
 });
@@ -182,8 +182,8 @@ it('handles null fields with defaults', function () {
         ->and($member->isTwelfthStepper())->toBeFalse()
         ->and($member->isTelephoneResponder())->toBeFalse()
         ->and($member->getResponderCertification())->toBe(ResponderCertification::None)
-        ->and($member->isTelephoneMentor())->toBeFalse()
-        ->and($member->getAssignedMentor())->toBe(0)
+        ->and($member->isTelephonePanellist())->toBeFalse()
+        ->and($member->getAssignedPanellist())->toBe(0)
         ->and($member->getArea())->toBe('')
         ->and($member->getAccepts())->toBe([]);
 });
@@ -218,8 +218,8 @@ function mockDefaultFields(int $postId, array $overrides = []): void
         // Conditional logic hides this field for a non-responder, so ACF
         // returns nothing for it.
         TsmlMemberFields::FIELD_RESPONDER_CERTIFICATION => null,
-        TsmlMemberFields::FIELD_TELEPHONE_MENTOR => ['no'],
-        TsmlMemberFields::FIELD_ASSIGNED_MENTOR => false,
+        TsmlMemberFields::FIELD_TELEPHONE_PANELLIST => ['no'],
+        TsmlMemberFields::FIELD_ASSIGNED_PANELLIST => false,
         TsmlMemberFields::FIELD_AREA => '',
         TsmlMemberFields::FIELD_ACCEPTS => null,
     ], GDPR_FIELDS_UNSET, $overrides));
@@ -237,17 +237,17 @@ function mockGdprFields(int $postId): void
 }
 
 /*
- * The field is a Yes/No checkbox, so "not a mentor" comes back as ['no'] —
+ * The field is a Yes/No checkbox, so "not a panellist" comes back as ['no'] —
  * a truthy array. Nothing stops both boxes being ticked; Yes wins.
  */
-test('the mentor checkbox is read by its ticked values', function (mixed $stored, bool $expected) {
+test('the panellist checkbox is read by its ticked values', function (mixed $stored, bool $expected) {
     mockDefaultFields(405, [
         TsmlMemberFields::FIELD_TELEPHONE_RESPONDER => true,
         TsmlMemberFields::FIELD_RESPONDER_CERTIFICATION => 'Certified',
-        TsmlMemberFields::FIELD_TELEPHONE_MENTOR => $stored,
+        TsmlMemberFields::FIELD_TELEPHONE_PANELLIST => $stored,
     ]);
 
-    expect($this->factory->createFromSource(405)->isTelephoneMentor())->toBe($expected);
+    expect($this->factory->createFromSource(405)->isTelephonePanellist())->toBe($expected);
 })->with([
     'yes'           => [['yes'], true],
     'no'            => [['no'], false],
@@ -261,37 +261,37 @@ test('the mentor checkbox is read by its ticked values', function (mixed $stored
  * ACF keeps the "yes" of a box it hides, so a stored mark outlives the
  * certification that allowed it.
  */
-test('a marked member who is not a certified responder is not a mentor', function (bool $responder, ?string $stage) {
+test('a marked member who is not a certified responder is not a panellist', function (bool $responder, ?string $stage) {
     mockDefaultFields(407, [
         TsmlMemberFields::FIELD_TELEPHONE_RESPONDER => $responder,
         TsmlMemberFields::FIELD_RESPONDER_CERTIFICATION => $stage,
-        TsmlMemberFields::FIELD_TELEPHONE_MENTOR => ['yes'],
+        TsmlMemberFields::FIELD_TELEPHONE_PANELLIST => ['yes'],
     ]);
 
-    expect($this->factory->createFromSource(407)->isTelephoneMentor())->toBeFalse();
+    expect($this->factory->createFromSource(407)->isTelephonePanellist())->toBeFalse();
 })->with([
     'certification withdrawn'                => [true, 'Pending'],
     'never certified'                        => [true, null],
     'certified, but no longer a responder'   => [false, 'Certified'],
 ]);
 
-test('a member cannot be created a mentor without being a certified responder', function () {
-    $uncertified = $this->factory->createNew(id: 0, telephoneResponder: true, telephoneMentor: true);
+test('a member cannot be created a panellist without being a certified responder', function () {
+    $uncertified = $this->factory->createNew(id: 0, telephoneResponder: true, telephonePanellist: true);
     $certified = $this->factory->createNew(
         id: 0,
         telephoneResponder: true,
         responderCertification: ResponderCertification::Certified,
-        telephoneMentor: true
+        telephonePanellist: true
     );
 
-    expect($uncertified->isTelephoneMentor())->toBeFalse()
-        ->and($certified->isTelephoneMentor())->toBeTrue();
+    expect($uncertified->isTelephonePanellist())->toBeFalse()
+        ->and($certified->isTelephonePanellist())->toBeTrue();
 });
 
-test('the assigned mentor is the first post in the relationship', function (mixed $stored, int $expected) {
-    mockDefaultFields(406, [TsmlMemberFields::FIELD_ASSIGNED_MENTOR => $stored]);
+test('the assigned panellist is the first post in the relationship', function (mixed $stored, int $expected) {
+    mockDefaultFields(406, [TsmlMemberFields::FIELD_ASSIGNED_PANELLIST => $stored]);
 
-    expect($this->factory->createFromSource(406)->getAssignedMentor())->toBe($expected);
+    expect($this->factory->createFromSource(406)->getAssignedPanellist())->toBe($expected);
 })->with([
     'several ids' => [[55, 56], 55],
     'single id'   => ['55', 55],
