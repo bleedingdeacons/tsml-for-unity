@@ -122,11 +122,11 @@ class TsmlMemberChangeTracker extends AbstractPostChangeTracker implements Membe
     }
 
     /**
-     * Untick the mentor box of a member who can no longer be a mentor
+     * Untick the panellist box of a member who can no longer be a panellist
      *
      * The edit form hides the box once the member is not a certified
      * responder, and ACF leaves a hidden field's stored value as it was. Left
-     * at "yes", it would make them a mentor again the moment they were
+     * at "yes", it would make them a panellist again the moment they were
      * re-certified, without anybody deciding that they should be.
      *
      * Saves made through MemberRepository write the settled value already, so
@@ -134,12 +134,12 @@ class TsmlMemberChangeTracker extends AbstractPostChangeTracker implements Membe
      */
     protected function afterSave(int $postId, object $updated): void
     {
-        if ($updated->isTelephoneMentor()) {
+        if ($updated->isTelephonePanellist()) {
             return;
         }
 
-        if (TsmlMemberFields::isMarkedMentor(get_field(TsmlMemberFields::FIELD_TELEPHONE_MENTOR, $postId))) {
-            update_field(TsmlMemberFields::FIELD_TELEPHONE_MENTOR, ['no'], $postId);
+        if (TsmlMemberFields::isMarkedPanellist(get_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, $postId))) {
+            update_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, ['no'], $postId);
         }
     }
 
@@ -161,8 +161,8 @@ class TsmlMemberChangeTracker extends AbstractPostChangeTracker implements Membe
             || $original->isTwelfthStepper() !== $updated->isTwelfthStepper()
             || $original->isTelephoneResponder() !== $updated->isTelephoneResponder()
             || $original->getResponderCertification() !== $updated->getResponderCertification()
-            || $original->isTelephoneMentor() !== $updated->isTelephoneMentor()
-            || $original->getAssignedMentor() !== $updated->getAssignedMentor()
+            || $original->isTelephonePanellist() !== $updated->isTelephonePanellist()
+            || $original->getAssignedPanellist() !== $updated->getAssignedPanellist()
             || $original->getArea() !== $updated->getArea()
             || self::sorted($original->getAccepts()) !== self::sorted($updated->getAccepts())
             || $original->isGdprAccepted() !== $updated->isGdprAccepted()

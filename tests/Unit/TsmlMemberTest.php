@@ -41,8 +41,8 @@ it('can be instantiated with minimal values', function () {
         ->and($member->getPreferredContact())->toBe(PreferredContact::Mobile)
         ->and($member->isTwelfthStepper())->toBeFalse()
         ->and($member->isTelephoneResponder())->toBeFalse()
-        ->and($member->isTelephoneMentor())->toBeFalse()
-        ->and($member->getAssignedMentor())->toBe(0)
+        ->and($member->isTelephonePanellist())->toBeFalse()
+        ->and($member->getAssignedPanellist())->toBe(0)
         ->and($member->getArea())->toEqual('')
         ->and($member->getAccepts())->toBe([])
         ->and($member->isGdprAccepted())->toBeFalse()
@@ -70,8 +70,8 @@ it('can be instantiated with all values', function () {
         preferredContact: PreferredContact::Landline,
         twelfthStepper: true,
         telephoneResponder: true,
-        telephoneMentor: true,
-        assignedMentor: 77,
+        telephonePanellist: true,
+        assignedPanellist: 77,
         area: 'North London',
         accepts: ['phone', 'in-person'],
         gdprAccepted: true,
@@ -97,8 +97,8 @@ it('can be instantiated with all values', function () {
         ->and($member->getPreferredContact())->toBe(PreferredContact::Landline)
         ->and($member->isTwelfthStepper())->toBeTrue()
         ->and($member->isTelephoneResponder())->toBeTrue()
-        ->and($member->isTelephoneMentor())->toBeTrue()
-        ->and($member->getAssignedMentor())->toBe(77)
+        ->and($member->isTelephonePanellist())->toBeTrue()
+        ->and($member->getAssignedPanellist())->toBe(77)
         ->and($member->getArea())->toEqual('North London')
         ->and($member->getAccepts())->toBe(['phone', 'in-person'])
         ->and($member->isGdprAccepted())->toBeTrue()

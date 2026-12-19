@@ -67,11 +67,11 @@ test('only a new enough Unity is supported', function (?string $version, bool $s
     expect(Plugin::supportsUnity($version))->toBe($supported);
 })->with([
     'none, or stood down by its kill switch' => [null, false],
-    'too old' => ['2.104.0', false],
+    'too old' => ['2.502.0', false],
     'too old, though it sorts later as text' => ['2.99.9', false],
     'the minimum' => [Plugin::MINIMUM_UNITY_VERSION, true],
-    'a later fix' => ['2.500.1', true],
-    'a later feature' => ['2.501.0', true],
+    'a later fix' => ['2.503.1', true],
+    'a later feature' => ['2.504.0', true],
 ]);
 
 test('the running Unity is read from the version it declares', function () {
@@ -175,8 +175,8 @@ test('the member field map carries the acf field names and keys', function () {
     // Downstream plugins look these up by constant name.
     expect($memberConfig['FIELD_PERSONAL_EMAIL'])->toBe('about-layout-group_personal-email')
         ->and($memberConfig['FIELD_RESPONDER_CERTIFICATION'])->toBe('service-layout-group_responder-certification')
-        ->and($memberConfig['FIELD_TELEPHONE_MENTOR'])->toBe('service-layout-group_is-telephone-mentor')
-        ->and($memberConfig['FIELD_ASSIGNED_MENTOR'])->toBe('service-layout-group_telephone-mentor')
+        ->and($memberConfig['FIELD_TELEPHONE_PANELLIST'])->toBe('service-layout-group_is-telephone-panellist')
+        ->and($memberConfig['FIELD_ASSIGNED_PANELLIST'])->toBe('service-layout-group_telephone-panellist')
         ->and($memberConfig)->toHaveKey('KEY_RESPONDER_CERTIFICATION');
 });
 

@@ -15,7 +15,7 @@ use Unity\Members\Interfaces\Member;
 use Unity\Members\Interfaces\MemberFactory;
 use Unity\Members\Interfaces\MemberRepository;
 use Unity\Members\PreferredContact;
-use Unity\Members\TelephoneMentor;
+use Unity\Members\TelephonePanellist;
 use function do_action;
 use function get_posts;
 use function is_wp_error;
@@ -338,13 +338,13 @@ class TsmlMemberRepository extends AbstractPostRepository implements MemberRepos
         );
         // A Yes/No checkbox, so ACF stores the list of ticked values. Routed
         // through resolve() for the same reason as the preferred contact.
-        $isMentor = TelephoneMentor::resolve(
-            $member->isTelephoneMentor(),
+        $isPanellist = TelephonePanellist::resolve(
+            $member->isTelephonePanellist(),
             $member->isTelephoneResponder(),
             $member->getResponderCertification()
         );
-        update_field(TsmlMemberFields::FIELD_TELEPHONE_MENTOR, [$isMentor ? 'yes' : 'no'], $postId);
-        update_field(TsmlMemberFields::FIELD_ASSIGNED_MENTOR, $member->getAssignedMentor(), $postId);
+        update_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, [$isPanellist ? 'yes' : 'no'], $postId);
+        update_field(TsmlMemberFields::FIELD_ASSIGNED_PANELLIST, $member->getAssignedPanellist(), $postId);
         update_field(TsmlMemberFields::FIELD_AREA, $member->getArea(), $postId);
         // ACF stores checkbox fields as an array of selected option
         // values, so pass the list straight through.

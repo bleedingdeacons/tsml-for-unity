@@ -145,35 +145,35 @@ it('rejects a member it did not build', function () {
     $this->revisor->revise(new MemberStub(id: 1), mobileNumber: '07999999999');
 })->throws(InvalidArgumentException::class, 'can only revise a TsmlMember');
 
-test('the mentor fields are carried over, and can be cleared', function () {
+test('the panellist fields are carried over, and can be cleared', function () {
     $kept = $this->revisor->revise(revisorMember(), mobileNumber: '07999999999');
-    $cleared = $this->revisor->revise(revisorMember(), telephoneMentor: false, assignedMentor: 0);
+    $cleared = $this->revisor->revise(revisorMember(), telephonePanellist: false, assignedPanellist: 0);
 
-    expect($kept->isTelephoneMentor())->toBeTrue()
-        ->and($kept->getAssignedMentor())->toBe(77)
-        ->and($cleared->isTelephoneMentor())->toBeFalse()
-        ->and($cleared->getAssignedMentor())->toBe(0);
+    expect($kept->isTelephonePanellist())->toBeTrue()
+        ->and($kept->getAssignedPanellist())->toBe(77)
+        ->and($cleared->isTelephonePanellist())->toBeFalse()
+        ->and($cleared->getAssignedPanellist())->toBe(0);
 });
 
 /*
- * The caller names only the field they are changing, so the mentor status has
+ * The caller names only the field they are changing, so the panellist status has
  * to follow it.
  */
-test('a mentor who stops being a certified responder stops being a mentor', function (array $changes) {
+test('a panellist who stops being a certified responder stops being a panellist', function (array $changes) {
     $revised = $this->revisor->revise(revisorMember(), ...$changes);
 
-    expect($revised->isTelephoneMentor())->toBeFalse()
-        ->and($revised->getAssignedMentor())->toBe(77, 'their own mentor is a separate matter');
+    expect($revised->isTelephonePanellist())->toBeFalse()
+        ->and($revised->getAssignedPanellist())->toBe(77, 'their own panellist is a separate matter');
 })->with([
     'certification lowered' => [['responderCertification' => ResponderCertification::InTraining]],
     'no longer a responder' => [['telephoneResponder' => false]],
 ]);
 
-test('certifying someone does not make them a mentor', function () {
+test('certifying someone does not make them a panellist', function () {
     $lapsed = $this->revisor->revise(revisorMember(), responderCertification: ResponderCertification::Pending);
     $recertified = $this->revisor->revise($lapsed, responderCertification: ResponderCertification::Certified);
 
-    expect($recertified->isTelephoneMentor())->toBeFalse();
+    expect($recertified->isTelephonePanellist())->toBeFalse();
 });
 
 // ─── the landline and the preference it governs ─────────────────
@@ -250,8 +250,8 @@ function revisorMember(): TsmlMember
         twelfthStepper: true,
         telephoneResponder: true,
         responderCertification: ResponderCertification::Certified,
-        telephoneMentor: true,
-        assignedMentor: 77,
+        telephonePanellist: true,
+        assignedPanellist: 77,
         area: 'North',
         accepts: ['accepts-male'],
         gdprAccepted: true,

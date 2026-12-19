@@ -14,7 +14,7 @@ use Unity\Members\Interfaces\Member;
 use Unity\Members\Interfaces\MemberRevisor;
 use Unity\Members\PreferredContact;
 use Unity\Members\ResponderCertification;
-use Unity\Members\TelephoneMentor;
+use Unity\Members\TelephonePanellist;
 
 /**
  * TSML Member Revisor Implementation
@@ -54,8 +54,8 @@ class TsmlMemberRevisor implements MemberRevisor
         ?bool $twelfthStepper = null,
         ?bool $telephoneResponder = null,
         ?ResponderCertification $responderCertification = null,
-        ?bool $telephoneMentor = null,
-        ?int $assignedMentor = null,
+        ?bool $telephonePanellist = null,
+        ?int $assignedPanellist = null,
         ?string $area = null,
         ?array $accepts = null,
         ?bool $gdprAccepted = null,
@@ -95,8 +95,8 @@ class TsmlMemberRevisor implements MemberRevisor
             'twelfthStepper'             => $twelfthStepper,
             'telephoneResponder'         => $telephoneResponder,
             'responderCertification'     => $responderCertification,
-            'telephoneMentor'            => $telephoneMentor,
-            'assignedMentor'             => $assignedMentor,
+            'telephonePanellist'         => $telephonePanellist,
+            'assignedPanellist'          => $assignedPanellist,
             'area'                       => $area,
             'accepts'                    => $accepts,
             'gdprAccepted'               => $gdprAccepted,
@@ -123,16 +123,16 @@ class TsmlMemberRevisor implements MemberRevisor
             $revised = $revised->with(['preferredContact' => $resolved]);
         }
 
-        // Withdrawing a mentor's certification ends their mentoring in the
+        // Withdrawing a panellist's certification stops them being one in the
         // same way: the caller names one field, and the other follows it.
-        $mentor = TelephoneMentor::resolve(
-            $revised->isTelephoneMentor(),
+        $panellist = TelephonePanellist::resolve(
+            $revised->isTelephonePanellist(),
             $revised->isTelephoneResponder(),
             $revised->getResponderCertification()
         );
 
-        return $mentor === $revised->isTelephoneMentor()
+        return $panellist === $revised->isTelephonePanellist()
             ? $revised
-            : $revised->with(['telephoneMentor' => $mentor]);
+            : $revised->with(['telephonePanellist' => $panellist]);
     }
 }

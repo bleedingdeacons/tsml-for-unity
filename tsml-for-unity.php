@@ -209,6 +209,11 @@ add_action('acf/init', function () {
     if (!\TsmlForUnity\IntergroupMeetings\AcfFieldKeyResolver::isCached()) {
         \TsmlForUnity\IntergroupMeetings\AcfFieldKeyResolver::resolve();
     }
+
+    // Waits for the renamed field group, which is imported by hand.
+    if (\TsmlForUnity\Plugin::unityIsAvailable()) {
+        \TsmlForUnity\Members\TsmlPanellistFieldRename::maybeRun();
+    }
 }, 20);
 
 // Plugin deactivation hook

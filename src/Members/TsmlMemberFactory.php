@@ -14,7 +14,7 @@ use Unity\Members\Interfaces\MemberFactory;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\PreferredContact;
 use Unity\Members\ResponderCertification;
-use Unity\Members\TelephoneMentor;
+use Unity\Members\TelephonePanellist;
 use function get_field;
 use function get_the_title;
 
@@ -67,7 +67,7 @@ class TsmlMemberFactory implements MemberFactory
         // building the member rather than inline in the argument list.
         $landlineNumber = (string) (get_field(TsmlMemberFields::FIELD_LANDLINE_NUMBER, $id) ?? '');
 
-        // Likewise these two decide whether the member can be a mentor.
+        // Likewise these two decide whether the member can be a panellist.
         $telephoneResponder = (bool) (get_field(TsmlMemberFields::FIELD_TELEPHONE_RESPONDER, $id) ?? false);
         // Radio field hidden by conditional logic unless the member is a
         // telephone responder, so a non-responder reads back as None.
@@ -103,13 +103,13 @@ class TsmlMemberFactory implements MemberFactory
             telephoneResponder: $telephoneResponder,
             responderCertification: $responderCertification,
             // Being marked is not enough: the field keeps its "yes" when
-            // conditional logic hides it, so a lapsed mentor still has one.
-            telephoneMentor: TelephoneMentor::resolve(
-                TsmlMemberFields::isMarkedMentor(get_field(TsmlMemberFields::FIELD_TELEPHONE_MENTOR, $id)),
+            // conditional logic hides it, so a lapsed panellist still has one.
+            telephonePanellist: TelephonePanellist::resolve(
+                TsmlMemberFields::isMarkedPanellist(get_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, $id)),
                 $telephoneResponder,
                 $responderCertification
             ),
-            assignedMentor: self::firstPostId(get_field(TsmlMemberFields::FIELD_ASSIGNED_MENTOR, $id)),
+            assignedPanellist: self::firstPostId(get_field(TsmlMemberFields::FIELD_ASSIGNED_PANELLIST, $id)),
             area: (string) (get_field(TsmlMemberFields::FIELD_AREA, $id) ?? ''),
             // ACF checkbox fields return array of selected option values,
             // or null/false when nothing is selected. Normalise to a plain
@@ -148,8 +148,8 @@ class TsmlMemberFactory implements MemberFactory
      * @param bool               $twelfthStepper  12th-step availability flag
      * @param bool               $telephoneResponder Telephone responder availability flag
      * @param ResponderCertification $responderCertification Certification stage; None unless a responder
-     * @param bool               $telephoneMentor Mentors other telephone responders
-     * @param int                $assignedMentor  Member post ID of their own mentor, 0 if none
+     * @param bool               $telephonePanellist Panellist for other telephone responders
+     * @param int                $assignedPanellist  Member post ID of their own panellist, 0 if none
      * @param string             $area            Geographic area covered for 12th-step calls
      * @param array<int, string> $accepts         Forms of contact accepted for 12th-step calls
      * @param bool               $gdprAccepted    GDPR acceptance flag
@@ -178,8 +178,8 @@ class TsmlMemberFactory implements MemberFactory
         bool $twelfthStepper = false,
         bool $telephoneResponder = false,
         ResponderCertification $responderCertification = ResponderCertification::None,
-        bool $telephoneMentor = false,
-        int $assignedMentor = 0,
+        bool $telephonePanellist = false,
+        int $assignedPanellist = 0,
         string $area = '',
         array $accepts = [],
         bool $gdprAccepted = false,
@@ -212,8 +212,8 @@ class TsmlMemberFactory implements MemberFactory
             telephoneResponder: $telephoneResponder,
             responderCertification: $responderCertification,
             // Settled here for the same reason as the preferred contact.
-            telephoneMentor: TelephoneMentor::resolve($telephoneMentor, $telephoneResponder, $responderCertification),
-            assignedMentor: $assignedMentor,
+            telephonePanellist: TelephonePanellist::resolve($telephonePanellist, $telephoneResponder, $responderCertification),
+            assignedPanellist: $assignedPanellist,
             area: $area,
             accepts: $accepts,
             gdprAccepted: $gdprAccepted,

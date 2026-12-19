@@ -62,7 +62,7 @@ beforeEach(function () {
     // What the repository answers for each ID. An exception is thrown instead.
     $this->stored = new ArrayObject();
 
-    // The mentor box, read on save from any member who is not a mentor.
+    // The panellist box, read on save from any member who is not a panellist.
     Functions\when('get_field')->justReturn(['no']);
 });
 

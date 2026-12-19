@@ -32,7 +32,7 @@ beforeEach(function () {
     // pinning their exact arguments — the constructor wiring is
     // not under test here.
 
-    // The mentor box, read on save from any member who is not a mentor.
+    // The panellist box, read on save from any member who is not a panellist.
     Functions\when('get_field')->justReturn(['no']);
 
     $this->repository = $this->createMock(MemberRepository::class);
