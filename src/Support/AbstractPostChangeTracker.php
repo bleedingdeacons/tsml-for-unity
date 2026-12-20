@@ -159,7 +159,6 @@ abstract class AbstractPostChangeTracker
 
             $this->announceSave($postId, $updated, $original);
             $this->announce('changed', $postId, $updated, $original);
-            $this->afterSave($postId, $updated);
         } catch (Exception $e) {
             $this->logFailure('checking for changes', $postId, $e);
         }
@@ -197,15 +196,6 @@ abstract class AbstractPostChangeTracker
         $this->log('changed', $postId);
         $this->syncPostTitle($postId, $updated);
         $this->announce('changing', $updated, $original);
-    }
-
-    /**
-     * Settle anything the save left behind, once it has been announced.
-     *
-     * @param TRecord $updated
-     */
-    protected function afterSave(int $postId, object $updated): void
-    {
     }
 
     /**

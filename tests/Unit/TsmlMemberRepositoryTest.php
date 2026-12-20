@@ -13,7 +13,6 @@ use Unity\Testing\Doubles\MemberStub;
 use Unity\Members\Availability;
 use Unity\Members\Interfaces\MemberFactory;
 use Unity\Members\PreferredContact;
-use Unity\Members\ResponderCertification;
 
 /*
  * Tests for TsmlMemberRepository's domain event firing.
@@ -434,8 +433,6 @@ test('update writes the panellist fields', function (bool $isPanellist, string $
     $postId = 5102;
     $member = new MemberStub(
         id: $postId,
-        telephoneResponder: true,
-        responderCertification: ResponderCertification::Certified,
         telephonePanellist: $isPanellist,
         assignedPanellist: 77
     );
@@ -456,26 +453,6 @@ test('update writes the panellist fields', function (bool $isPanellist, string $
     'a panellist'     => [true, 'yes'],
     'not a panellist' => [false, 'no'],
 ]);
-
-/*
- * A Member built by hand can still claim to be one, and what is stored is what
- * the admin form reads back.
- */
-test('update never stores an uncertified member as a panellist', function () {
-    $postId = 5103;
-    $member = new TsmlMember(id: $postId, telephoneResponder: true, telephonePanellist: true);
-
-    stubExistingPost($postId);
-    $this->factory->method('createFromSource')->willReturn($member);
-    Functions\expect('wp_update_post')->once()->andReturn($postId);
-
-    $captured = [];
-    captureUpdateFieldCalls($captured);
-
-    $this->repository->update($member);
-
-    expect($captured[TsmlMemberFields::FIELD_TELEPHONE_PANELLIST])->toBe('no');
-});
 
 // ─── findByValue() ──────────────────────────────────────────────
 test('find by value queries the prefixed extended value meta key', function () {

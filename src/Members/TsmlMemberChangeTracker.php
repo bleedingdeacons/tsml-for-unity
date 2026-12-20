@@ -17,8 +17,6 @@ use Unity\Members\Interfaces\MemberRepository;
 use WP_Post;
 
 use function add_action;
-use function get_field;
-use function update_field;
 
 /**
  * Announces changes to members, as unity/member_*.
@@ -119,28 +117,6 @@ class TsmlMemberChangeTracker extends AbstractPostChangeTracker implements Membe
         }
 
         parent::announceSave($postId, $updated, $original);
-    }
-
-    /**
-     * Set the panellist field to No for a member who can no longer be a panellist
-     *
-     * The edit form hides the field once the member is not a certified
-     * responder, and ACF leaves a hidden field's stored value as it was. Left
-     * at "yes", it would make them a panellist again the moment they were
-     * re-certified, without anybody deciding that they should be.
-     *
-     * Saves made through MemberRepository write the settled value already, so
-     * this is for the admin form.
-     */
-    protected function afterSave(int $postId, object $updated): void
-    {
-        if ($updated->isTelephonePanellist()) {
-            return;
-        }
-
-        if (TsmlMemberFields::isMarkedPanellist(get_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, $postId))) {
-            update_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, 'no', $postId);
-        }
     }
 
     protected function hasChanged(object $original, object $updated): bool

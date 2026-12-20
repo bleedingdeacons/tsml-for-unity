@@ -310,35 +310,22 @@ test('the panellist field is read by its value', function (mixed $stored, bool $
     'empty string'  => ['', false],
 ]);
 
-/*
- * ACF keeps the "yes" of a box it hides, so a stored mark outlives the
- * certification that allowed it.
- */
-test('a marked member who is not a certified responder is not a panellist', function (bool $responder, ?string $stage) {
+test('a marked member is a panellist, certified responder or not', function (bool $responder, ?string $stage) {
     mockDefaultFields(407, [
         TsmlMemberFields::FIELD_TELEPHONE_RESPONDER => $responder,
         TsmlMemberFields::FIELD_RESPONDER_CERTIFICATION => $stage,
-        TsmlMemberFields::FIELD_TELEPHONE_PANELLIST => ['yes'],
+        TsmlMemberFields::FIELD_TELEPHONE_PANELLIST => 'yes',
     ]);
 
-    expect($this->factory->createFromSource(407)->isTelephonePanellist())->toBeFalse();
+    expect($this->factory->createFromSource(407)->isTelephonePanellist())->toBeTrue();
 })->with([
-    'certification withdrawn'                => [true, 'Pending'],
-    'never certified'                        => [true, null],
-    'certified, but no longer a responder'   => [false, 'Certified'],
+    'a certified responder'    => [true, 'Certified'],
+    'an uncertified responder' => [true, 'Pending'],
+    'not a responder'          => [false, null],
 ]);
 
-test('a member cannot be created a panellist without being a certified responder', function () {
-    $uncertified = $this->factory->createNew(id: 0, telephoneResponder: true, telephonePanellist: true);
-    $certified = $this->factory->createNew(
-        id: 0,
-        telephoneResponder: true,
-        responderCertification: ResponderCertification::Certified,
-        telephonePanellist: true
-    );
-
-    expect($uncertified->isTelephonePanellist())->toBeFalse()
-        ->and($certified->isTelephonePanellist())->toBeTrue();
+test('a member can be created a panellist without being a responder', function () {
+    expect($this->factory->createNew(id: 0, telephonePanellist: true)->isTelephonePanellist())->toBeTrue();
 });
 
 test('the assigned panellist is the first post in the relationship', function (mixed $stored, int $expected) {

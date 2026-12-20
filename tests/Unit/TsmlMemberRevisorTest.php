@@ -175,26 +175,14 @@ test('the panellist fields are carried over, and can be cleared', function () {
         ->and($cleared->getAssignedPanellist())->toBe(0);
 });
 
-/*
- * The caller names only the field they are changing, so the panellist status has
- * to follow it.
- */
-test('a panellist who stops being a certified responder stops being a panellist', function (array $changes) {
+test('a panellist stays one whatever happens to their certification', function (array $changes) {
     $revised = $this->revisor->revise(revisorMember(), ...$changes);
 
-    expect($revised->isTelephonePanellist())->toBeFalse()
-        ->and($revised->getAssignedPanellist())->toBe(77, 'their own panellist is a separate matter');
+    expect($revised->isTelephonePanellist())->toBeTrue();
 })->with([
     'certification lowered' => [['responderCertification' => ResponderCertification::InTraining]],
     'no longer a responder' => [['telephoneResponder' => false]],
 ]);
-
-test('certifying someone does not make them a panellist', function () {
-    $lapsed = $this->revisor->revise(revisorMember(), responderCertification: ResponderCertification::Pending);
-    $recertified = $this->revisor->revise($lapsed, responderCertification: ResponderCertification::Certified);
-
-    expect($recertified->isTelephonePanellist())->toBeFalse();
-});
 
 // ─── the landline and the preference it governs ─────────────────
 test('revising the landline alone leaves the preference alone', function () {

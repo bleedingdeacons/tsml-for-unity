@@ -15,7 +15,6 @@ use Unity\Members\Interfaces\Member;
 use Unity\Members\Interfaces\MemberFactory;
 use Unity\Members\Interfaces\MemberRepository;
 use Unity\Members\PreferredContact;
-use Unity\Members\TelephonePanellist;
 use function do_action;
 use function get_posts;
 use function is_wp_error;
@@ -338,14 +337,8 @@ class TsmlMemberRepository extends AbstractPostRepository implements MemberRepos
             $member->getResponderCertification()->value,
             $postId
         );
-        // A Yes/No radio, so ACF stores the choice, not a boolean. Routed
-        // through resolve() for the same reason as the preferred contact.
-        $isPanellist = TelephonePanellist::resolve(
-            $member->isTelephonePanellist(),
-            $member->isTelephoneResponder(),
-            $member->getResponderCertification()
-        );
-        update_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, $isPanellist ? 'yes' : 'no', $postId);
+        // A Yes/No radio, so ACF stores the choice, not a boolean.
+        update_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, $member->isTelephonePanellist() ? 'yes' : 'no', $postId);
         update_field(TsmlMemberFields::FIELD_ASSIGNED_PANELLIST, $member->getAssignedPanellist(), $postId);
         update_field(TsmlMemberFields::FIELD_HAS_TRANSPORT, $member->hasTransport(), $postId);
         // A checkbox field: ACF stores the list of ticked values.

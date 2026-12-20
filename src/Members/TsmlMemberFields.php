@@ -92,9 +92,6 @@ final class TsmlMemberFields
      * which stored the list of ticked values; that is read too, until
      * {@see TsmlPanellistRadioValues} has converted it.
      *
-     * Says only what was chosen. Whether the member *is* a panellist also takes
-     * a current certification; see {@see \Unity\Members\TelephonePanellist}.
-     *
      * @param mixed $value Raw value as returned by get_field()
      */
     public static function isMarkedPanellist(mixed $value): bool
