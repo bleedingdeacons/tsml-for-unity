@@ -338,17 +338,17 @@ class TsmlMemberRepository extends AbstractPostRepository implements MemberRepos
             $member->getResponderCertification()->value,
             $postId
         );
-        // A Yes/No checkbox, so ACF stores the list of ticked values. Routed
+        // A Yes/No radio, so ACF stores the choice, not a boolean. Routed
         // through resolve() for the same reason as the preferred contact.
         $isPanellist = TelephonePanellist::resolve(
             $member->isTelephonePanellist(),
             $member->isTelephoneResponder(),
             $member->getResponderCertification()
         );
-        update_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, [$isPanellist ? 'yes' : 'no'], $postId);
+        update_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, $isPanellist ? 'yes' : 'no', $postId);
         update_field(TsmlMemberFields::FIELD_ASSIGNED_PANELLIST, $member->getAssignedPanellist(), $postId);
         update_field(TsmlMemberFields::FIELD_HAS_TRANSPORT, $member->hasTransport(), $postId);
-        // A checkbox field too: ACF stores the list of ticked values.
+        // A checkbox field: ACF stores the list of ticked values.
         update_field(TsmlMemberFields::FIELD_AVAILABILITY, array_column($member->getAvailability(), 'value'), $postId);
         update_field(TsmlMemberFields::FIELD_AREA, $member->getArea(), $postId);
         // ACF stores checkbox fields as an array of selected option

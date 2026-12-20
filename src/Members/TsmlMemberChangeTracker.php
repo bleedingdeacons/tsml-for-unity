@@ -122,9 +122,9 @@ class TsmlMemberChangeTracker extends AbstractPostChangeTracker implements Membe
     }
 
     /**
-     * Untick the panellist box of a member who can no longer be a panellist
+     * Set the panellist field to No for a member who can no longer be a panellist
      *
-     * The edit form hides the box once the member is not a certified
+     * The edit form hides the field once the member is not a certified
      * responder, and ACF leaves a hidden field's stored value as it was. Left
      * at "yes", it would make them a panellist again the moment they were
      * re-certified, without anybody deciding that they should be.
@@ -139,7 +139,7 @@ class TsmlMemberChangeTracker extends AbstractPostChangeTracker implements Membe
         }
 
         if (TsmlMemberFields::isMarkedPanellist(get_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, $postId))) {
-            update_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, ['no'], $postId);
+            update_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, 'no', $postId);
         }
     }
 

@@ -213,6 +213,8 @@ add_action('acf/init', function () {
     // Waits for the renamed field group, which is imported by hand.
     if (\TsmlForUnity\Plugin::unityIsAvailable()) {
         \TsmlForUnity\Members\TsmlPanellistFieldRename::maybeRun();
+        // After the rename, which may have just brought the old values over.
+        \TsmlForUnity\Members\TsmlPanellistRadioValues::maybeRun();
     }
 }, 20);
 

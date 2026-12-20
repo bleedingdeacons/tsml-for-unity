@@ -135,19 +135,19 @@ test('becoming a panellist fires member changing', function () {
 
 // ─── lapsed panellists ─────────────────────────────────────────────
 /*
- * The edit form hides the panellist box from an uncertified member and ACF keeps
- * what it last held, so the save has to untick it.
+ * The edit form hides the panellist field from an uncertified member and ACF keeps
+ * what it last held, so the save has to set it to No.
  */
-test('saving a lapsed panellist unticks the box', function () {
+test('saving a lapsed panellist sets the field to No', function () {
     stubMemberFieldsTitleSyncIsNoop();
-    $this->storedPanellist = ['yes'];
+    $this->storedPanellist = 'yes';
 
     $stage = ResponderCertification::Pending;
     $lapsed = new MemberStub(MEMBER_FIELDS_POST_ID, telephoneResponder: true, responderCertification: $stage);
 
     Functions\expect('update_field')
         ->once()
-        ->with(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, ['no'], MEMBER_FIELDS_POST_ID);
+        ->with(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, 'no', MEMBER_FIELDS_POST_ID);
 
     runMemberSave($lapsed, $lapsed);
 

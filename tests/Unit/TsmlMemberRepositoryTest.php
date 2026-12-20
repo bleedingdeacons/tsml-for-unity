@@ -414,7 +414,23 @@ test('update writes transport and availability', function () {
         ->and($captured[TsmlMemberFields::FIELD_AVAILABILITY])->toBe(['Day', 'Evening']);
 });
 
-test('update writes the panellist fields', function (bool $isPanellist, array $stored) {
+test('update stores All for a member with no availability set', function () {
+    $postId = 5105;
+    $member = new TsmlMember(id: $postId);
+
+    stubExistingPost($postId);
+    $this->factory->method('createFromSource')->willReturn($member);
+    Functions\expect('wp_update_post')->once()->andReturn($postId);
+
+    $captured = [];
+    captureUpdateFieldCalls($captured);
+
+    $this->repository->update($member);
+
+    expect($captured[TsmlMemberFields::FIELD_AVAILABILITY])->toBe(['All']);
+});
+
+test('update writes the panellist fields', function (bool $isPanellist, string $stored) {
     $postId = 5102;
     $member = new MemberStub(
         id: $postId,
@@ -433,12 +449,12 @@ test('update writes the panellist fields', function (bool $isPanellist, array $s
 
     $this->repository->update($member);
 
-    // ACF stores the checkbox's ticked values, not a boolean.
+    // ACF stores the radio's choice, not a boolean.
     expect($captured[TsmlMemberFields::FIELD_TELEPHONE_PANELLIST])->toBe($stored)
         ->and($captured[TsmlMemberFields::FIELD_ASSIGNED_PANELLIST])->toBe(77);
 })->with([
-    'a panellist'     => [true, ['yes']],
-    'not a panellist' => [false, ['no']],
+    'a panellist'     => [true, 'yes'],
+    'not a panellist' => [false, 'no'],
 ]);
 
 /*
@@ -458,7 +474,7 @@ test('update never stores an uncertified member as a panellist', function () {
 
     $this->repository->update($member);
 
-    expect($captured[TsmlMemberFields::FIELD_TELEPHONE_PANELLIST])->toBe(['no']);
+    expect($captured[TsmlMemberFields::FIELD_TELEPHONE_PANELLIST])->toBe('no');
 });
 
 // ─── findByValue() ──────────────────────────────────────────────
