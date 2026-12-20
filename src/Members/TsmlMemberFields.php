@@ -87,11 +87,12 @@ final class TsmlMemberFields
     /**
      * Whether a stored {@see self::FIELD_TELEPHONE_PANELLIST} value says yes.
      *
-     * The field is a Yes/No checkbox rather than a true/false field, so it
-     * returns the list of ticked values. An ordinary (bool) cast would read
-     * the default, ['no'], as true.
+     * The field is a Yes/No radio rather than a true/false field, so an ordinary
+     * (bool) cast would read 'no' as true. It was a checkbox until Unity 2.506,
+     * which stored the list of ticked values; that is read too, until
+     * {@see TsmlPanellistRadioValues} has converted it.
      *
-     * Says only what was ticked. Whether the member *is* a panellist also takes
+     * Says only what was chosen. Whether the member *is* a panellist also takes
      * a current certification; see {@see \Unity\Members\TelephonePanellist}.
      *
      * @param mixed $value Raw value as returned by get_field()

@@ -307,7 +307,7 @@ class TsmlMember implements Member
 
     public function getAvailability(): array
     {
-        return $this->availability;
+        return Availability::resolve($this->availability);
     }
 
     public function getUpdated(): string

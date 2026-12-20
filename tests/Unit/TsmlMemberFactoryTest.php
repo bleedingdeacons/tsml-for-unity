@@ -264,7 +264,7 @@ test('transport and availability are read from their fields', function () {
         ->and($member->getAvailability())->toBe([Availability::Day, Availability::Weekends]);
 });
 
-test('a member saved before the transport and availability fields existed has neither', function () {
+test('a member saved before the transport and availability fields existed has no transport and is available at all times', function () {
     mockDefaultFields(410, [
         TsmlMemberFields::FIELD_HAS_TRANSPORT => null,
         TsmlMemberFields::FIELD_AVAILABILITY => null,
@@ -272,7 +272,7 @@ test('a member saved before the transport and availability fields existed has ne
     $member = $this->factory->createFromSource(410);
 
     expect($member->hasTransport())->toBeFalse()
-        ->and($member->getAvailability())->toBe([]);
+        ->and($member->getAvailability())->toBe([Availability::All]);
 });
 
 test('a member can be created with transport and availability', function () {
@@ -288,10 +288,10 @@ test('a member can be created unverified', function () {
 });
 
 /*
- * The field is a Yes/No checkbox, so "not a panellist" comes back as ['no'] —
- * a truthy array. Nothing stops both boxes being ticked; Yes wins.
+ * The field is a Yes/No radio, so "not a panellist" comes back as 'no', which is
+ * truthy. It was a checkbox, so a list may still be stored; Yes wins in one.
  */
-test('the panellist checkbox is read by its ticked values', function (mixed $stored, bool $expected) {
+test('the panellist field is read by its value', function (mixed $stored, bool $expected) {
     mockDefaultFields(405, [
         TsmlMemberFields::FIELD_TELEPHONE_RESPONDER => true,
         TsmlMemberFields::FIELD_RESPONDER_CERTIFICATION => 'Certified',
@@ -300,8 +300,10 @@ test('the panellist checkbox is read by its ticked values', function (mixed $sto
 
     expect($this->factory->createFromSource(405)->isTelephonePanellist())->toBe($expected);
 })->with([
-    'yes'           => [['yes'], true],
-    'no'            => [['no'], false],
+    'yes'           => ['yes', true],
+    'no'            => ['no', false],
+    'yes in a list' => [['yes'], true],
+    'no in a list'  => [['no'], false],
     'both ticked'   => [['yes', 'no'], true],
     'nothing ticked' => [[], false],
     'never saved'   => [null, false],

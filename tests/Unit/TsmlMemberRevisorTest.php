@@ -162,7 +162,7 @@ test('transport and availability are carried over, and can be cleared', function
     expect($kept->hasTransport())->toBeTrue()
         ->and($kept->getAvailability())->toBe([Availability::Day])
         ->and($cleared->hasTransport())->toBeFalse()
-        ->and($cleared->getAvailability())->toBe([]);
+        ->and($cleared->getAvailability())->toBe([Availability::All]);
 });
 
 test('the panellist fields are carried over, and can be cleared', function () {

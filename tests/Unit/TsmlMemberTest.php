@@ -52,7 +52,7 @@ it('can be instantiated with minimal values', function () {
         ->and($member->getGdprAcceptanceStatement())->toEqual('')
         ->and($member->isVerified())->toBeTrue()
         ->and($member->hasTransport())->toBeFalse()
-        ->and($member->getAvailability())->toBe([]);
+        ->and($member->getAvailability())->toBe([\Unity\Members\Availability::All]);
 });
 
 it('can be instantiated with all values', function () {
