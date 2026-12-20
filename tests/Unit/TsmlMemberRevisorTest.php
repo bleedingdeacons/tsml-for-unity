@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use TsmlForUnity\Members\TsmlMember;
 use TsmlForUnity\Members\TsmlMemberRevisor;
 use Unity\Testing\Doubles\MemberStub;
+use Unity\Members\Availability;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\Interfaces\MemberRevisor;
 use Unity\Members\PreferredContact;
@@ -151,6 +152,17 @@ test('being unverified is carried over until somebody says otherwise', function 
     expect($this->revisor->revise(revisorMember(), mobileNumber: '07999999999')->isVerified())->toBeTrue()
         ->and($this->revisor->revise($unverified, mobileNumber: '07999999999')->isVerified())->toBeFalse()
         ->and($this->revisor->revise($unverified, verified: true)->isVerified())->toBeTrue();
+});
+
+test('transport and availability are carried over, and can be cleared', function () {
+    $set = $this->revisor->revise(revisorMember(), hasTransport: true, availability: [Availability::Day]);
+    $kept = $this->revisor->revise($set, mobileNumber: '07999999999');
+    $cleared = $this->revisor->revise($set, hasTransport: false, availability: []);
+
+    expect($kept->hasTransport())->toBeTrue()
+        ->and($kept->getAvailability())->toBe([Availability::Day])
+        ->and($cleared->hasTransport())->toBeFalse()
+        ->and($cleared->getAvailability())->toBe([]);
 });
 
 test('the panellist fields are carried over, and can be cleared', function () {

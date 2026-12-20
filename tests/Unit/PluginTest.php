@@ -67,11 +67,11 @@ test('only a new enough Unity is supported', function (?string $version, bool $s
     expect(Plugin::supportsUnity($version))->toBe($supported);
 })->with([
     'none, or stood down by its kill switch' => [null, false],
-    'too old' => ['2.503.0', false],
+    'too old' => ['2.504.0', false],
     'too old, though it sorts later as text' => ['2.99.9', false],
     'the minimum' => [Plugin::MINIMUM_UNITY_VERSION, true],
-    'a later fix' => ['2.504.1', true],
-    'a later feature' => ['2.505.0', true],
+    'a later fix' => ['2.505.1', true],
+    'a later feature' => ['2.506.0', true],
 ]);
 
 test('the running Unity is read from the version it declares', function () {

@@ -11,6 +11,7 @@ use TsmlForUnity\Members\TsmlMemberChangeTracker;
 use TsmlForUnity\Support\AbstractPostChangeTracker;
 use TsmlForUnity\Members\TsmlMemberFields;
 use Unity\Testing\Doubles\MemberStub;
+use Unity\Members\Availability;
 use Unity\Members\Interfaces\MemberRepository;
 use Unity\Members\PreferredContact;
 use Unity\Members\ResponderCertification;
@@ -110,6 +111,8 @@ test('changing a tracked field fires member changing', function (array $updatedA
     'area'                   => [['area' => 'North']],
     'accepts'                => [['accepts' => ['calls']]],
     'verified'               => [['verified' => false]],
+    'has transport'          => [['hasTransport' => true]],
+    'availability'           => [['availability' => [Availability::Evening]]],
 ]);
 
 /*

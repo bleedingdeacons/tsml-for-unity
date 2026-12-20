@@ -50,7 +50,9 @@ it('can be instantiated with minimal values', function () {
         ->and($member->getGdprAcceptanceVersion())->toEqual('')
         ->and($member->getGdprAcceptanceMethod())->toEqual('')
         ->and($member->getGdprAcceptanceStatement())->toEqual('')
-        ->and($member->isVerified())->toBeTrue();
+        ->and($member->isVerified())->toBeTrue()
+        ->and($member->hasTransport())->toBeFalse()
+        ->and($member->getAvailability())->toBe([]);
 });
 
 it('can be instantiated with all values', function () {

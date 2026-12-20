@@ -167,6 +167,8 @@ class TsmlMemberChangeTracker extends AbstractPostChangeTracker implements Membe
             || self::sorted($original->getAccepts()) !== self::sorted($updated->getAccepts())
             || $original->isGdprAccepted() !== $updated->isGdprAccepted()
             || $original->isVerified() !== $updated->isVerified()
+            || $original->hasTransport() !== $updated->hasTransport()
+            || $original->getAvailability() !== $updated->getAvailability()
             || $original->getUpdated() !== $updated->getUpdated();
     }
 }
