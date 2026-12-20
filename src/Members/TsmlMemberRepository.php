@@ -313,6 +313,8 @@ class TsmlMemberRepository extends AbstractPostRepository implements MemberRepos
         update_field(TsmlMemberFields::FIELD_HOMEGROUP_GSR, $member->isGSR(), $postId);
         update_field(TsmlMemberFields::FIELD_MEETING_PO, $member->getMeetingPO(), $postId);
         update_field(TsmlMemberFields::FIELD_PERSONAL_EMAIL, $member->getPersonalEmail(), $postId);
+        // 0 rather than false: a no has to be stored, because nothing means yes.
+        update_field(TsmlMemberFields::FIELD_VERIFIED, $member->isVerified() ? 1 : 0, $postId);
         update_field(TsmlMemberFields::FIELD_MOBILE_NUMBER, $member->getMobileNumber(), $postId);
         update_field(TsmlMemberFields::FIELD_LANDLINE_NUMBER, $member->getLandlineNumber(), $postId);
         // ACF stores the radio field's choice value, not the enum case.

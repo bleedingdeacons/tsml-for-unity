@@ -69,7 +69,7 @@ if (!defined('TSML_FOR_UNITY_VERSION')) {
 
 // Unity declares this from its plugin header, which the suite does not load.
 if (!defined('UNITY_VERSION')) {
-    define('UNITY_VERSION', '2.503.0');
+    define('UNITY_VERSION', '2.504.0');
 }
 
 // WP_DEBUG is not defined here any more, and defining it would no longer mean

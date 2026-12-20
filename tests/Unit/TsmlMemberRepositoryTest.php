@@ -373,6 +373,25 @@ test('update writes mobile when the preference has no landline behind it', funct
         ->and($captured[TsmlMemberFields::FIELD_PREFERRED_CONTACT])->toBe('Mobile');
 });
 
+test('update stores verified as a number, so that a no is not mistaken for nothing', function (bool $verified, int $stored) {
+    $postId = 5103;
+    $member = new MemberStub(id: $postId, verified: $verified);
+
+    stubExistingPost($postId);
+    $this->factory->method('createFromSource')->willReturn($member);
+    Functions\expect('wp_update_post')->once()->andReturn($postId);
+
+    $captured = [];
+    captureUpdateFieldCalls($captured);
+
+    $this->repository->update($member);
+
+    expect($captured[TsmlMemberFields::FIELD_VERIFIED])->toBe($stored);
+})->with([
+    'verified'   => [true, 1],
+    'unverified' => [false, 0],
+]);
+
 test('update writes the panellist fields', function (bool $isPanellist, array $stored) {
     $postId = 5102;
     $member = new MemberStub(

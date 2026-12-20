@@ -60,6 +60,7 @@ class TsmlMember implements Member
      * @param string             $gdprAcceptanceMethod     How acceptance was captured
      * @param string             $gdprAcceptanceStatement  The exact statement accepted
      * @param string             $updated                  Last updated datetime
+     * @param bool               $verified                 Whether somebody has checked who they are
      */
     public function __construct(
         private readonly int $id,
@@ -88,7 +89,8 @@ class TsmlMember implements Member
         private readonly string $gdprAcceptanceVersion = '',
         private readonly string $gdprAcceptanceMethod = '',
         private readonly string $gdprAcceptanceStatement = '',
-        private readonly string $updated = ''
+        private readonly string $updated = '',
+        private readonly bool $verified = true
     ) {
     }
 
@@ -130,6 +132,7 @@ class TsmlMember implements Member
             'gdprAcceptanceMethod'       => $this->gdprAcceptanceMethod,
             'gdprAcceptanceStatement'    => $this->gdprAcceptanceStatement,
             'updated'                    => $this->updated,
+            'verified'                   => $this->verified,
         ];
     }
 
@@ -283,6 +286,11 @@ class TsmlMember implements Member
     public function getGdprAcceptanceStatement(): string
     {
         return $this->gdprAcceptanceStatement;
+    }
+
+    public function isVerified(): bool
+    {
+        return $this->verified;
     }
 
     public function getUpdated(): string

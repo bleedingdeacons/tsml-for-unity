@@ -145,6 +145,14 @@ it('rejects a member it did not build', function () {
     $this->revisor->revise(new MemberStub(id: 1), mobileNumber: '07999999999');
 })->throws(InvalidArgumentException::class, 'can only revise a TsmlMember');
 
+test('being unverified is carried over until somebody says otherwise', function () {
+    $unverified = $this->revisor->revise(revisorMember(), verified: false);
+
+    expect($this->revisor->revise(revisorMember(), mobileNumber: '07999999999')->isVerified())->toBeTrue()
+        ->and($this->revisor->revise($unverified, mobileNumber: '07999999999')->isVerified())->toBeFalse()
+        ->and($this->revisor->revise($unverified, verified: true)->isVerified())->toBeTrue();
+});
+
 test('the panellist fields are carried over, and can be cleared', function () {
     $kept = $this->revisor->revise(revisorMember(), mobileNumber: '07999999999');
     $cleared = $this->revisor->revise(revisorMember(), telephonePanellist: false, assignedPanellist: 0);

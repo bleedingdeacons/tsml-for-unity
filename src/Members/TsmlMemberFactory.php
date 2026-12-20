@@ -75,7 +75,7 @@ class TsmlMemberFactory implements MemberFactory
             get_field(TsmlMemberFields::FIELD_RESPONDER_CERTIFICATION, $id)
         );
 
-        // Named arguments: the constructor takes 27 parameters, so a positional
+        // Named arguments: the constructor takes 28 parameters, so a positional
         // call silently rebinds every argument after any parameter later
         // inserted into the middle of the signature. That has happened before.
         return new TsmlMember(
@@ -120,7 +120,8 @@ class TsmlMemberFactory implements MemberFactory
             gdprAcceptanceVersion: (string) (get_field(TsmlMemberFields::FIELD_GDPR_ACCEPTANCE_VERSION, $id) ?? ''),
             gdprAcceptanceMethod: (string) (get_field(TsmlMemberFields::FIELD_GDPR_ACCEPTANCE_METHOD, $id) ?? ''),
             gdprAcceptanceStatement: (string) (get_field(TsmlMemberFields::FIELD_GDPR_ACCEPTANCE_STATEMENT, $id) ?? ''),
-            updated: $updated
+            updated: $updated,
+            verified: TsmlMemberFields::isVerified(get_field(TsmlMemberFields::FIELD_VERIFIED, $id))
         );
     }
 
@@ -158,6 +159,7 @@ class TsmlMemberFactory implements MemberFactory
      * @param string $gdprAcceptanceMethod         How acceptance was captured
      * @param string $gdprAcceptanceStatement      Exact statement that was accepted
      * @param string $updated                      Last updated datetime
+     * @param bool   $verified                     Whether somebody has checked who they are
      * @return Member
      */
     public function createNew(
@@ -187,7 +189,8 @@ class TsmlMemberFactory implements MemberFactory
         string $gdprAcceptanceVersion = '',
         string $gdprAcceptanceMethod = '',
         string $gdprAcceptanceStatement = '',
-        string $updated = ''
+        string $updated = '',
+        bool $verified = true
     ): Member {
         // Named arguments — see createFromSource() above.
         return new TsmlMember(
@@ -221,7 +224,8 @@ class TsmlMemberFactory implements MemberFactory
             gdprAcceptanceVersion: $gdprAcceptanceVersion,
             gdprAcceptanceMethod: $gdprAcceptanceMethod,
             gdprAcceptanceStatement: $gdprAcceptanceStatement,
-            updated: $updated
+            updated: $updated,
+            verified: $verified
         );
     }
 
