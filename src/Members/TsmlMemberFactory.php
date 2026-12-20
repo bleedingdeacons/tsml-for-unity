@@ -15,7 +15,6 @@ use Unity\Members\Interfaces\MemberFactory;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\PreferredContact;
 use Unity\Members\ResponderCertification;
-use Unity\Members\TelephonePanellist;
 use function get_field;
 use function get_the_title;
 
@@ -103,12 +102,8 @@ class TsmlMemberFactory implements MemberFactory
             twelfthStepper: (bool) (get_field(TsmlMemberFields::FIELD_TWELFTH_STEPPER, $id) ?? false),
             telephoneResponder: $telephoneResponder,
             responderCertification: $responderCertification,
-            // Being marked is not enough: the field keeps its "yes" when
-            // conditional logic hides it, so a lapsed panellist still has one.
-            telephonePanellist: TelephonePanellist::resolve(
-                TsmlMemberFields::isMarkedPanellist(get_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, $id)),
-                $telephoneResponder,
-                $responderCertification
+            telephonePanellist: TsmlMemberFields::isMarkedPanellist(
+                get_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, $id)
             ),
             assignedPanellist: self::firstPostId(get_field(TsmlMemberFields::FIELD_ASSIGNED_PANELLIST, $id)),
             area: (string) (get_field(TsmlMemberFields::FIELD_AREA, $id) ?? ''),
@@ -221,8 +216,7 @@ class TsmlMemberFactory implements MemberFactory
             twelfthStepper: $twelfthStepper,
             telephoneResponder: $telephoneResponder,
             responderCertification: $responderCertification,
-            // Settled here for the same reason as the preferred contact.
-            telephonePanellist: TelephonePanellist::resolve($telephonePanellist, $telephoneResponder, $responderCertification),
+            telephonePanellist: $telephonePanellist,
             assignedPanellist: $assignedPanellist,
             area: $area,
             accepts: $accepts,

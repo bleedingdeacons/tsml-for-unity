@@ -37,10 +37,6 @@ beforeEach(function () {
     $this->postType = TsmlMemberFields::POST_TYPE;
     Functions\expect('get_post_type')->andReturnUsing(fn (): string => $this->postType);
 
-    // What ACF holds for the panellist box, read when the member is not one.
-    $this->storedPanellist = ['no'];
-    Functions\expect('get_field')->andReturnUsing(fn (): mixed => $this->storedPanellist);
-
     $this->repository = $this->createMock(MemberRepository::class);
     $this->tracker = new TsmlMemberChangeTracker($this->repository);
 });
@@ -107,73 +103,13 @@ test('changing a tracked field fires member changing', function (array $updatedA
     'twelfth stepper'        => [['twelfthStepper' => true]],
     'telephone responder'    => [['telephoneResponder' => true]],
     'responder certification' => [['responderCertification' => ResponderCertification::Certified]],
-    'assigned panellist'        => [['assignedPanellist' => 77]],
+    'panellist'              => [['telephonePanellist' => true]],
+    'assigned panellist'     => [['assignedPanellist' => 77]],
     'area'                   => [['area' => 'North']],
     'accepts'                => [['accepts' => ['calls']]],
     'verified'               => [['verified' => false]],
     'has transport'          => [['hasTransport' => true]],
     'availability'           => [['availability' => [Availability::Evening]]],
-]);
-
-/*
- * On its own because only a certified responder can be a panellist, so the two
- * sides have to share those two fields for this one to be the difference.
- */
-test('becoming a panellist fires member changing', function () {
-    stubMemberFieldsTitleSyncIsNoop();
-
-    $certified = ['telephoneResponder' => true, 'responderCertification' => ResponderCertification::Certified];
-    $original = new MemberStub(MEMBER_FIELDS_POST_ID, ...$certified);
-    $updated  = new MemberStub(MEMBER_FIELDS_POST_ID, ...$certified, telephonePanellist: true);
-
-    expectDone('unity/member_changing')->once()->with($updated, $original);
-
-    runMemberSave($original, $updated);
-
-    expect(capturedSnapshot())->toBeNull();
-});
-
-// ─── lapsed panellists ─────────────────────────────────────────────
-/*
- * The edit form hides the panellist field from an uncertified member and ACF keeps
- * what it last held, so the save has to set it to No.
- */
-test('saving a lapsed panellist sets the field to No', function () {
-    stubMemberFieldsTitleSyncIsNoop();
-    $this->storedPanellist = 'yes';
-
-    $stage = ResponderCertification::Pending;
-    $lapsed = new MemberStub(MEMBER_FIELDS_POST_ID, telephoneResponder: true, responderCertification: $stage);
-
-    Functions\expect('update_field')
-        ->once()
-        ->with(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, 'no', MEMBER_FIELDS_POST_ID);
-
-    runMemberSave($lapsed, $lapsed);
-
-    expect(capturedSnapshot())->toBeNull();
-});
-
-test('saving anyone else leaves the box alone', function (bool $panellist, mixed $stored) {
-    stubMemberFieldsTitleSyncIsNoop();
-    $this->storedPanellist = $stored;
-
-    $member = new MemberStub(
-        MEMBER_FIELDS_POST_ID,
-        telephoneResponder: true,
-        responderCertification: ResponderCertification::Certified,
-        telephonePanellist: $panellist,
-    );
-
-    Functions\expect('update_field')->never();
-
-    runMemberSave($member, $member);
-
-    expect(capturedSnapshot())->toBeNull();
-})->with([
-    'a current panellist' => [true, ['yes']],
-    'never a panellist'   => [false, ['no']],
-    'never saved'      => [false, null],
 ]);
 
 test('an identical member fires no change event', function () {

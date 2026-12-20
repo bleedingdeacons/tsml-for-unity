@@ -14,7 +14,6 @@ use Unity\Members\Interfaces\Member;
 use Unity\Members\Interfaces\MemberRevisor;
 use Unity\Members\PreferredContact;
 use Unity\Members\ResponderCertification;
-use Unity\Members\TelephonePanellist;
 
 /**
  * TSML Member Revisor Implementation
@@ -125,20 +124,8 @@ class TsmlMemberRevisor implements MemberRevisor
             $revised->getLandlineNumber()
         );
 
-        if ($resolved !== $revised->getPreferredContact()) {
-            $revised = $revised->with(['preferredContact' => $resolved]);
-        }
-
-        // Withdrawing a panellist's certification stops them being one in the
-        // same way: the caller names one field, and the other follows it.
-        $panellist = TelephonePanellist::resolve(
-            $revised->isTelephonePanellist(),
-            $revised->isTelephoneResponder(),
-            $revised->getResponderCertification()
-        );
-
-        return $panellist === $revised->isTelephonePanellist()
+        return $resolved === $revised->getPreferredContact()
             ? $revised
-            : $revised->with(['telephonePanellist' => $panellist]);
+            : $revised->with(['preferredContact' => $resolved]);
     }
 }
