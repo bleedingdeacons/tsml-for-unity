@@ -10,6 +10,7 @@ if (!defined('ABSPATH')) {
 }
 
 use TsmlForUnity\Support\PostTitle;
+use Unity\Members\Availability;
 use Unity\Members\Interfaces\MemberFactory;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\PreferredContact;
@@ -75,7 +76,7 @@ class TsmlMemberFactory implements MemberFactory
             get_field(TsmlMemberFields::FIELD_RESPONDER_CERTIFICATION, $id)
         );
 
-        // Named arguments: the constructor takes 28 parameters, so a positional
+        // Named arguments: the constructor takes 30 parameters, so a positional
         // call silently rebinds every argument after any parameter later
         // inserted into the middle of the signature. That has happened before.
         return new TsmlMember(
@@ -121,7 +122,9 @@ class TsmlMemberFactory implements MemberFactory
             gdprAcceptanceMethod: (string) (get_field(TsmlMemberFields::FIELD_GDPR_ACCEPTANCE_METHOD, $id) ?? ''),
             gdprAcceptanceStatement: (string) (get_field(TsmlMemberFields::FIELD_GDPR_ACCEPTANCE_STATEMENT, $id) ?? ''),
             updated: $updated,
-            verified: TsmlMemberFields::isVerified(get_field(TsmlMemberFields::FIELD_VERIFIED, $id))
+            verified: TsmlMemberFields::isVerified(get_field(TsmlMemberFields::FIELD_VERIFIED, $id)),
+            hasTransport: (bool) (get_field(TsmlMemberFields::FIELD_HAS_TRANSPORT, $id) ?? false),
+            availability: Availability::fromAcfValue(get_field(TsmlMemberFields::FIELD_AVAILABILITY, $id))
         );
     }
 
@@ -160,6 +163,8 @@ class TsmlMemberFactory implements MemberFactory
      * @param string $gdprAcceptanceStatement      Exact statement that was accepted
      * @param string $updated                      Last updated datetime
      * @param bool   $verified                     Whether somebody has checked who they are
+     * @param bool   $hasTransport                 Whether they have their own transport
+     * @param array<int, Availability> $availability When they are available
      * @return Member
      */
     public function createNew(
@@ -190,7 +195,9 @@ class TsmlMemberFactory implements MemberFactory
         string $gdprAcceptanceMethod = '',
         string $gdprAcceptanceStatement = '',
         string $updated = '',
-        bool $verified = true
+        bool $verified = true,
+        bool $hasTransport = false,
+        array $availability = []
     ): Member {
         // Named arguments — see createFromSource() above.
         return new TsmlMember(
@@ -225,7 +232,9 @@ class TsmlMemberFactory implements MemberFactory
             gdprAcceptanceMethod: $gdprAcceptanceMethod,
             gdprAcceptanceStatement: $gdprAcceptanceStatement,
             updated: $updated,
-            verified: $verified
+            verified: $verified,
+            hasTransport: $hasTransport,
+            availability: $availability
         );
     }
 

@@ -347,6 +347,9 @@ class TsmlMemberRepository extends AbstractPostRepository implements MemberRepos
         );
         update_field(TsmlMemberFields::FIELD_TELEPHONE_PANELLIST, [$isPanellist ? 'yes' : 'no'], $postId);
         update_field(TsmlMemberFields::FIELD_ASSIGNED_PANELLIST, $member->getAssignedPanellist(), $postId);
+        update_field(TsmlMemberFields::FIELD_HAS_TRANSPORT, $member->hasTransport(), $postId);
+        // A checkbox field too: ACF stores the list of ticked values.
+        update_field(TsmlMemberFields::FIELD_AVAILABILITY, array_column($member->getAvailability(), 'value'), $postId);
         update_field(TsmlMemberFields::FIELD_AREA, $member->getArea(), $postId);
         // ACF stores checkbox fields as an array of selected option
         // values, so pass the list straight through.

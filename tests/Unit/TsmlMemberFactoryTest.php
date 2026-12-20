@@ -7,6 +7,7 @@ namespace TsmlForUnity\Tests\Unit;
 use Brain\Monkey\Functions;
 use TsmlForUnity\Members\TsmlMemberFactory;
 use TsmlForUnity\Members\TsmlMemberFields;
+use Unity\Members\Availability;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\PreferredContact;
 use Unity\Members\ResponderCertification;
@@ -251,6 +252,35 @@ test('a member is verified unless a no is stored', function (mixed $stored, bool
     'stored before the ACF import'  => ['0', false],
     'stored empty'                  => ['', false],
 ]);
+
+test('transport and availability are read from their fields', function () {
+    mockDefaultFields(409, [
+        TsmlMemberFields::FIELD_HAS_TRANSPORT => true,
+        TsmlMemberFields::FIELD_AVAILABILITY => ['Weekends', 'Day'],
+    ]);
+    $member = $this->factory->createFromSource(409);
+
+    expect($member->hasTransport())->toBeTrue()
+        ->and($member->getAvailability())->toBe([Availability::Day, Availability::Weekends]);
+});
+
+test('a member saved before the transport and availability fields existed has neither', function () {
+    mockDefaultFields(410, [
+        TsmlMemberFields::FIELD_HAS_TRANSPORT => null,
+        TsmlMemberFields::FIELD_AVAILABILITY => null,
+    ]);
+    $member = $this->factory->createFromSource(410);
+
+    expect($member->hasTransport())->toBeFalse()
+        ->and($member->getAvailability())->toBe([]);
+});
+
+test('a member can be created with transport and availability', function () {
+    $member = $this->factory->createNew(id: 0, hasTransport: true, availability: [Availability::Evening]);
+
+    expect($member->hasTransport())->toBeTrue()
+        ->and($member->getAvailability())->toBe([Availability::Evening]);
+});
 
 test('a member can be created unverified', function () {
     expect($this->factory->createNew(id: 0)->isVerified())->toBeTrue()

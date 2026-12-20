@@ -10,6 +10,7 @@ use TsmlForUnity\Members\TsmlMember;
 use TsmlForUnity\Members\TsmlMemberFields;
 use TsmlForUnity\Members\TsmlMemberRepository;
 use Unity\Testing\Doubles\MemberStub;
+use Unity\Members\Availability;
 use Unity\Members\Interfaces\MemberFactory;
 use Unity\Members\PreferredContact;
 use Unity\Members\ResponderCertification;
@@ -391,6 +392,27 @@ test('update stores verified as a number, so that a no is not mistaken for nothi
     'verified'   => [true, 1],
     'unverified' => [false, 0],
 ]);
+
+test('update writes transport and availability', function () {
+    $postId = 5104;
+    $member = new MemberStub(
+        id: $postId,
+        hasTransport: true,
+        availability: [Availability::Day, Availability::Evening]
+    );
+
+    stubExistingPost($postId);
+    $this->factory->method('createFromSource')->willReturn($member);
+    Functions\expect('wp_update_post')->once()->andReturn($postId);
+
+    $captured = [];
+    captureUpdateFieldCalls($captured);
+
+    $this->repository->update($member);
+
+    expect($captured[TsmlMemberFields::FIELD_HAS_TRANSPORT])->toBeTrue()
+        ->and($captured[TsmlMemberFields::FIELD_AVAILABILITY])->toBe(['Day', 'Evening']);
+});
 
 test('update writes the panellist fields', function (bool $isPanellist, array $stored) {
     $postId = 5102;

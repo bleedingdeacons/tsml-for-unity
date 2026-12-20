@@ -10,6 +10,7 @@ if (!defined('ABSPATH')) {
 }
 
 use TsmlForUnity\ExtendedValues\PostMetaExtendedValues;
+use Unity\Members\Availability;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\PreferredContact;
 use Unity\Members\ResponderCertification;
@@ -61,6 +62,8 @@ class TsmlMember implements Member
      * @param string             $gdprAcceptanceStatement  The exact statement accepted
      * @param string             $updated                  Last updated datetime
      * @param bool               $verified                 Whether somebody has checked who they are
+     * @param bool               $hasTransport             Whether they have their own transport
+     * @param array<int, Availability> $availability       When they are available
      */
     public function __construct(
         private readonly int $id,
@@ -90,7 +93,9 @@ class TsmlMember implements Member
         private readonly string $gdprAcceptanceMethod = '',
         private readonly string $gdprAcceptanceStatement = '',
         private readonly string $updated = '',
-        private readonly bool $verified = true
+        private readonly bool $verified = true,
+        private readonly bool $hasTransport = false,
+        private readonly array $availability = []
     ) {
     }
 
@@ -133,6 +138,8 @@ class TsmlMember implements Member
             'gdprAcceptanceStatement'    => $this->gdprAcceptanceStatement,
             'updated'                    => $this->updated,
             'verified'                   => $this->verified,
+            'hasTransport'               => $this->hasTransport,
+            'availability'               => $this->availability,
         ];
     }
 
@@ -291,6 +298,16 @@ class TsmlMember implements Member
     public function isVerified(): bool
     {
         return $this->verified;
+    }
+
+    public function hasTransport(): bool
+    {
+        return $this->hasTransport;
+    }
+
+    public function getAvailability(): array
+    {
+        return $this->availability;
     }
 
     public function getUpdated(): string
