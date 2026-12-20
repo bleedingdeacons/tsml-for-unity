@@ -62,7 +62,8 @@ class TsmlMemberRevisor implements MemberRevisor
         ?string $gdprAcceptedAt = null,
         ?string $gdprAcceptanceVersion = null,
         ?string $gdprAcceptanceMethod = null,
-        ?string $gdprAcceptanceStatement = null
+        ?string $gdprAcceptanceStatement = null,
+        ?bool $verified = null
     ): Member {
         if (!$base instanceof TsmlMember) {
             // tsml-for-unity is the only implementation of Member in the
@@ -104,6 +105,7 @@ class TsmlMemberRevisor implements MemberRevisor
             'gdprAcceptanceVersion'      => $gdprAcceptanceVersion,
             'gdprAcceptanceMethod'       => $gdprAcceptanceMethod,
             'gdprAcceptanceStatement'    => $gdprAcceptanceStatement,
+            'verified'                   => $verified,
         ];
 
         $revised = $base->with(array_filter($changes, static fn ($v): bool => $v !== null));

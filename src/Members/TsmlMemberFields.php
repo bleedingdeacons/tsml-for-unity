@@ -40,6 +40,7 @@ final class TsmlMemberFields
     public const FIELD_ACCEPTS = 'home-layout-group_member-accepts';
     public const FIELD_MEETING_PO = 'home-layout-group_meeting_po';
     public const FIELD_PERSONAL_EMAIL = 'about-layout-group_personal-email';
+    public const FIELD_VERIFIED = 'about-layout-group_is-verified';
     public const FIELD_MOBILE_NUMBER = 'about-layout-group_mobile-number';
     public const FIELD_LANDLINE_NUMBER = 'about-layout-group_landline-number';
     public const FIELD_PREFERRED_CONTACT = 'service-layout-group_responder-preferred-contact';
@@ -51,6 +52,7 @@ final class TsmlMemberFields
     public const FIELD_GDPR_ACCEPTANCE_STATEMENT = 'gdpr-compliance-group_gdpr_acceptance_statement';
 
     public const KEY_PERSONAL_EMAIL = 'field_67d0eabc277cb';
+    public const KEY_VERIFIED = 'field_6b36a1c0d4e7f';
     public const KEY_MOBILE_NUMBER = 'field_67d0eaea7cdea';
     public const KEY_LANDLINE_NUMBER = 'field_6a9d9c807e60f';
     public const KEY_PREFERRED_CONTACT = 'field_6a9d9cca03a8b';
@@ -93,6 +95,20 @@ final class TsmlMemberFields
     public static function isMarkedPanellist(mixed $value): bool
     {
         return in_array('yes', (array) ($value ?: []), true);
+    }
+
+    /**
+     * Whether a stored {@see self::FIELD_VERIFIED} value says yes.
+     *
+     * Nothing stored is yes: that is a member saved before the field existed,
+     * and reading it as no would shut everybody out of Link and Monitor. Only
+     * a stored no counts as one.
+     *
+     * @param mixed $value Raw value as returned by get_field(); null when none
+     */
+    public static function isVerified(mixed $value): bool
+    {
+        return $value === null || (bool) $value;
     }
 
     private function __construct()

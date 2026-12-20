@@ -109,6 +109,7 @@ test('changing a tracked field fires member changing', function (array $updatedA
     'assigned panellist'        => [['assignedPanellist' => 77]],
     'area'                   => [['area' => 'North']],
     'accepts'                => [['accepts' => ['calls']]],
+    'verified'               => [['verified' => false]],
 ]);
 
 /*

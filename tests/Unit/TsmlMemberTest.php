@@ -49,7 +49,8 @@ it('can be instantiated with minimal values', function () {
         ->and($member->getGdprAcceptedAt())->toEqual('')
         ->and($member->getGdprAcceptanceVersion())->toEqual('')
         ->and($member->getGdprAcceptanceMethod())->toEqual('')
-        ->and($member->getGdprAcceptanceStatement())->toEqual('');
+        ->and($member->getGdprAcceptanceStatement())->toEqual('')
+        ->and($member->isVerified())->toBeTrue();
 });
 
 it('can be instantiated with all values', function () {

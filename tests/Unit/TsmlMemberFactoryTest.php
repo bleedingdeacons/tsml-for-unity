@@ -237,6 +237,27 @@ function mockGdprFields(int $postId): void
 }
 
 /*
+ * Nothing stored is a member from before the field existed. Reading that as a
+ * no would shut every one of them out of Link and Monitor.
+ */
+test('a member is verified unless a no is stored', function (mixed $stored, bool $expected) {
+    mockDefaultFields(408, [TsmlMemberFields::FIELD_VERIFIED => $stored]);
+
+    expect($this->factory->createFromSource(408)->isVerified())->toBe($expected);
+})->with([
+    'never saved'                   => [null, true],
+    'ticked'                        => [true, true],
+    'unticked'                      => [false, false],
+    'stored before the ACF import'  => ['0', false],
+    'stored empty'                  => ['', false],
+]);
+
+test('a member can be created unverified', function () {
+    expect($this->factory->createNew(id: 0)->isVerified())->toBeTrue()
+        ->and($this->factory->createNew(id: 0, verified: false)->isVerified())->toBeFalse();
+});
+
+/*
  * The field is a Yes/No checkbox, so "not a panellist" comes back as ['no'] —
  * a truthy array. Nothing stops both boxes being ticked; Yes wins.
  */
