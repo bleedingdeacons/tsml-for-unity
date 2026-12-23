@@ -17,6 +17,7 @@ use TsmlForUnity\Committees\TsmlCommitteeFields;
 use TsmlForUnity\Committees\TsmlCommitteeRepository;
 use TsmlForUnity\Contacts\TsmlContactFactory;
 use TsmlForUnity\Groups\TsmlGroupChangeTracker;
+use TsmlForUnity\Groups\TsmlGroupContactWriter;
 use TsmlForUnity\Groups\TsmlGroupFactory;
 use TsmlForUnity\Groups\TsmlGroupFields;
 use TsmlForUnity\Groups\TsmlGroupFinder;
@@ -68,6 +69,7 @@ use Unity\Core\Interfaces\PostTypes;
 use Unity\Core\PostTypeCacheInvalidator;
 use Unity\Groups\Interfaces\Group;
 use Unity\Groups\Interfaces\GroupChangeTracker;
+use Unity\Groups\Interfaces\GroupContactWriter;
 use Unity\Groups\Interfaces\GroupFactory;
 use Unity\Groups\Interfaces\GroupFinder;
 use Unity\Groups\Interfaces\GroupRepository;
@@ -610,6 +612,8 @@ class Plugin
         $container->register(IntergroupMeetingFinder::class, static fn (ContainerInterface $c): IntergroupMeetingFinder => new TsmlIntergroupMeetingFinder(
             new TsmlIntergroupMeetingRepository($c->get(IntergroupMeetingFactory::class))
         ));
+
+        $container->register(GroupContactWriter::class, static fn (): GroupContactWriter => new TsmlGroupContactWriter());
 
         // The registers answer for themselves.
         $container->register(

@@ -9,7 +9,6 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Exception;
 use TsmlForUnity\Repositories\AbstractPostRepository;
 use Unity\Locations\Interfaces\Location;
 use Unity\Locations\Interfaces\LocationFactory;
@@ -88,29 +87,5 @@ class TsmlLocationRepository extends AbstractPostRepository implements LocationR
                 ],
             ],
         ]);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function save(Location $location): bool
-    {
-        throw new Exception('Save is not implemented - locations are managed by the TSML plugin');
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function update(Location $location): bool
-    {
-        throw new Exception('Update is not implemented - locations are managed by the TSML plugin');
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function delete(int $id): bool
-    {
-        throw new Exception('Delete is not implemented - locations are managed by the TSML plugin');
     }
 }

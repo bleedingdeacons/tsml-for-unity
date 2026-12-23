@@ -13,6 +13,7 @@ use Unity\Committees\Interfaces\CommitteeRepository;
 use Unity\Core\Interfaces\Configuration;
 use Unity\Core\Interfaces\PostTypes;
 use Unity\Groups\Interfaces\Group;
+use Unity\Groups\Interfaces\GroupContactWriter;
 use Unity\Groups\Interfaces\GroupFactory;
 use Unity\Groups\Interfaces\GroupFinder;
 use Unity\Groups\Interfaces\GroupRepository;
@@ -174,6 +175,7 @@ it('offers a finder for everything other plugins search or page through', functi
         ->and($this->container->get($finder))->toBeInstanceOf($finder);
 })->with([
     MemberFinder::class,
+    GroupContactWriter::class,
     GroupFinder::class,
     PositionFinder::class,
     MeetingFinder::class,

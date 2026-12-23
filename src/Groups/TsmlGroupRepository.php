@@ -9,7 +9,6 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Exception;
 use TsmlForUnity\Repositories\AbstractPostRepository;
 use TsmlForUnity\Support\PostTitle;
 use Unity\Groups\Interfaces\Group;
@@ -129,14 +128,6 @@ class TsmlGroupRepository extends AbstractPostRepository implements GroupReposit
         }
 
         return true;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function delete(int $id): bool
-    {
-        throw new Exception('Delete is not implemented');
     }
 
     /**

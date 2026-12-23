@@ -52,6 +52,7 @@ Once both plugins are active the integration is automatic: TSML for Unity hooks 
 
 **Finders**
 - `TsmlMemberFinder`, `TsmlGroupFinder`, `TsmlPositionFinder`, `TsmlMeetingFinder` and `TsmlIntergroupMeetingFinder` — answer Unity's query objects, which name what is wanted rather than how WordPress finds it. `PostQueryArguments` turns the conditions they share into `get_posts()` arguments
+- `TsmlGroupContactWriter` — writes a group's email and its three contacts
 - The attendance repositories also answer `GroupAttendanceFinder` and `OfficerAttendanceFinder`
 
 **Change Tracking**

@@ -9,7 +9,6 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Exception;
 use TsmlForUnity\Repositories\AbstractPostRepository;
 use TsmlForUnity\Support\PostTitle;
 use Unity\Positions\Interfaces\Position;
@@ -135,13 +134,5 @@ class TsmlPositionRepository extends AbstractPostRepository implements PositionR
         }
 
         return true;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function delete(int $id): bool
-    {
-        throw new Exception('Delete is not implemented');
     }
 }

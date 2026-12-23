@@ -9,6 +9,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use Unity\Groups\Interfaces\GroupContactWriter;
+
 /**
  * Field Constants for TSML Group
  *
@@ -85,7 +87,7 @@ final class TsmlGroupFields
     /**
      * Maximum number of contacts supported
      */
-    public const MAX_CONTACTS = 3;
+    public const MAX_CONTACTS = GroupContactWriter::MAX_CONTACTS;
 
     /**
      * Prevent instantiation
