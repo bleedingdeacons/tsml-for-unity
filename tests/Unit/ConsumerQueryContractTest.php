@@ -35,15 +35,15 @@ use Unity\PrivacyPolicies\Interfaces\PrivacyPolicyFactory;
 /*
  * The queries other plugins send through Unity's repositories, pinned.
  *
- * Amber, Integrity, Reconcile, Scrutiny and Sentinel pass get_posts()
- * arguments across Unity's contracts. Those arguments are due to be replaced
- * by named finder methods, which must ask WordPress for exactly what is asked
- * here. Every row is a real call site, and the whole argument array is
- * compared: an ordering or a limit gained on the way changes the result of a
+ * Amber, Integrity, Reconcile, Scrutiny and Sentinel passed get_posts()
+ * arguments across Unity's contracts, and a site may still run a release of
+ * theirs that does. Every row is a real call site, and the whole argument array
+ * is compared: an ordering or a limit gained on the way changes the result of a
  * paged API that Register syncs from.
  *
- * This records what happens today, including what looks wrong. Such rows say
- * so. Change one only together with the behaviour, on purpose.
+ * Their newer releases ask the finders instead. FinderQueryTest holds those to
+ * the same queries, and says where one differs on purpose: rows that look wrong
+ * here are put right there, not here.
  */
 
 /** @return array{class-string, class-string, string} Repository, its factory, its post type */
@@ -157,7 +157,7 @@ dataset('findAll call sites', [
         ['posts_per_page' => 100, 'paged' => 1, 's' => 'alex'],
         ['posts_per_page' => 100, 'paged' => 1, 's' => 'alex'],
     ],
-    // Looks wrong: nothing here stores 'home_group'. See the test below.
+    // Looks wrong: members keep it under TsmlMemberFields::FIELD_HOME_GROUP.
     'Integrity: members by home group' => [
         'member',
         ['posts_per_page' => 100, 'paged' => 1, 'meta_query' => [consumerQueryClause('home_group', 12)]],
@@ -306,14 +306,6 @@ test('results keep the order WordPress gave them', function () {
     );
 
     expect($ids)->toBe([30, 10, 20]);
-});
-
-test('integrity filters members on a key that is not the home group field', function () {
-    // GET /members?home_group_id= asks for 'home_group'. Members keep their
-    // home group under the field below, so the filter cannot match on it. The
-    // finder that replaces the query must use the field; this then goes.
-    expect(TsmlMemberFields::FIELD_HOME_GROUP)->toBe('home-layout-group_home-group')
-        ->not->toBe('home_group');
 });
 
 // ─── Meetings by day and by attendance ──────────────────────────

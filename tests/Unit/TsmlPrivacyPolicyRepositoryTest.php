@@ -95,6 +95,19 @@ test('find all maps posts through find by id', function () {
     expect($this->repository->findAll())->toBe([$a, $b]);
 });
 
+it('lists policies newest first', function () {
+    $asked = [];
+    Functions\when('get_posts')->alias(static function (array $args) use (&$asked): array {
+        $asked = $args;
+
+        return [];
+    });
+
+    $this->repository->findAll();
+
+    expect($asked)->toMatchArray(['orderby' => 'date', 'order' => 'DESC', 'posts_per_page' => -1]);
+});
+
 test('count returns the number of ids', function () {
     Functions\expect('get_posts')->once()->andReturn([10, 11, 12]);
 

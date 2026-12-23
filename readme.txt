@@ -164,7 +164,7 @@ tsml-for-unity/
 
 * PHP 8.5 or higher
 * WordPress 6.0 or higher
-* [Unity](https://github.com/bleeding-deacons/unity) plugin 2.500.0 or higher — installed and activated
+* [Unity](https://github.com/bleeding-deacons/unity) plugin 2.510.0 or higher — installed and activated
 * [12 Step Meeting List (TSML)](https://wordpress.org/plugins/12-step-meeting-list/) plugin — installed and activated
 * [Advanced Custom Fields](https://www.advancedcustomfields.com/) (recommended for member, position, and intergroup meeting fields)
 

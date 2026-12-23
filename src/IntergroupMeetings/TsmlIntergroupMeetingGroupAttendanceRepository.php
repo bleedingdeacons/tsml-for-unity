@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use Unity\IntergroupMeetings\Interfaces\GroupAttendanceFinder;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingGroupAttendance;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingGroupAttendanceRepository;
 
@@ -17,7 +18,9 @@ use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingGroupAttendanceReposito
  *
  * @extends AbstractAttendanceRepository<IntergroupMeetingGroupAttendance>
  */
-class TsmlIntergroupMeetingGroupAttendanceRepository extends AbstractAttendanceRepository implements IntergroupMeetingGroupAttendanceRepository
+class TsmlIntergroupMeetingGroupAttendanceRepository extends AbstractAttendanceRepository implements
+    IntergroupMeetingGroupAttendanceRepository,
+    GroupAttendanceFinder
 {
     public function __construct(private readonly TsmlIntergroupMeetingGroupAttendanceFactory $factory)
     {

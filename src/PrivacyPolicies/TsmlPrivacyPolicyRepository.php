@@ -50,6 +50,12 @@ class TsmlPrivacyPolicyRepository extends AbstractPostRepository implements Priv
         return TsmlPrivacyPolicyFields::POST_TYPE;
     }
 
+    /** Newest first, as the contract has it and not only by WordPress's default. */
+    protected function defaultArgs(): array
+    {
+        return ['orderby' => 'date', 'order' => 'DESC'] + parent::defaultArgs();
+    }
+
     protected function hydrate(int $id): PrivacyPolicy
     {
         return $this->factory->createFromSource($id);

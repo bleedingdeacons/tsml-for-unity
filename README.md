@@ -50,6 +50,10 @@ Once both plugins are active the integration is automatic: TSML for Unity hooks 
 - `TsmlIntergroupMeeting` / `TsmlIntergroupMeetingFactory` / `TsmlIntergroupMeetingRepository` — intergroup meetings from `intergroup-meeting`
 - Intergroup meeting group attendance and officer attendance (factories, repositories, and custom database tables)
 
+**Finders**
+- `TsmlMemberFinder`, `TsmlGroupFinder`, `TsmlPositionFinder`, `TsmlMeetingFinder` and `TsmlIntergroupMeetingFinder` — answer Unity's query objects, which name what is wanted rather than how WordPress finds it. `PostQueryArguments` turns the conditions they share into `get_posts()` arguments
+- The attendance repositories also answer `GroupAttendanceFinder` and `OfficerAttendanceFinder`
+
 **Change Tracking**
 - `TsmlGroupChangeTracker`, `TsmlIntergroupMeetingChangeTracker`, `TsmlMemberChangeTracker` and `TsmlPositionChangeTracker` — announce each record being saved, changed, removed or made private, all through `AbstractPostChangeTracker`
 
@@ -68,7 +72,7 @@ Once both plugins are active the integration is automatic: TSML for Unity hooks 
 
 - PHP 8.5 or higher
 - WordPress 6.0 or higher
-- [Unity](https://github.com/bleeding-deacons/unity) plugin 2.500.0 or higher — installed and activated
+- [Unity](https://github.com/bleeding-deacons/unity) plugin 2.510.0 or higher — installed and activated
 - [12 Step Meeting List (TSML)](https://wordpress.org/plugins/12-step-meeting-list/) plugin — installed and activated
 - [Advanced Custom Fields](https://www.advancedcustomfields.com/) (recommended for member, position, and intergroup meeting fields)
 

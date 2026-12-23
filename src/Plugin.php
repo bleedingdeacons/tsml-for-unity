@@ -19,6 +19,7 @@ use TsmlForUnity\Contacts\TsmlContactFactory;
 use TsmlForUnity\Groups\TsmlGroupChangeTracker;
 use TsmlForUnity\Groups\TsmlGroupFactory;
 use TsmlForUnity\Groups\TsmlGroupFields;
+use TsmlForUnity\Groups\TsmlGroupFinder;
 use TsmlForUnity\Groups\TsmlGroupRepository;
 use TsmlForUnity\Groups\TsmlGroupViewFactory;
 use TsmlForUnity\IntergroupMeetings\TsmlIntergroupMeetingChangeTracker;
@@ -28,21 +29,25 @@ use TsmlForUnity\IntergroupMeetings\TsmlIntergroupMeetingOfficerAttendanceFactor
 use TsmlForUnity\IntergroupMeetings\TsmlIntergroupMeetingOfficerAttendanceRepository;
 use TsmlForUnity\IntergroupMeetings\TsmlIntergroupMeetingFactory;
 use TsmlForUnity\IntergroupMeetings\TsmlIntergroupMeetingFields;
+use TsmlForUnity\IntergroupMeetings\TsmlIntergroupMeetingFinder;
 use TsmlForUnity\IntergroupMeetings\TsmlIntergroupMeetingRepository;
 use TsmlForUnity\Locations\TsmlLocationFactory;
 use TsmlForUnity\Locations\TsmlLocationRepository;
 use TsmlForUnity\Meetings\TsmlMeetingFactory;
 use TsmlForUnity\Meetings\TsmlMeetingFields;
+use TsmlForUnity\Meetings\TsmlMeetingFinder;
 use TsmlForUnity\Meetings\TsmlMeetingRepository;
 use TsmlForUnity\Members\TsmlMemberFactory;
 use TsmlForUnity\Members\TsmlMemberRevisor;
 use TsmlForUnity\Members\TsmlMemberFields;
+use TsmlForUnity\Members\TsmlMemberFinder;
 use TsmlForUnity\Members\TsmlMemberRepository;
 use TsmlForUnity\Members\TsmlMemberChangeTracker;
 use TsmlForUnity\Members\TsmlMemberViewFactory;
 use TsmlForUnity\Positions\TsmlPosition;
 use TsmlForUnity\Positions\TsmlPositionFactory;
 use TsmlForUnity\Positions\TsmlPositionFields;
+use TsmlForUnity\Positions\TsmlPositionFinder;
 use TsmlForUnity\Positions\TsmlPositionRepository;
 use TsmlForUnity\Positions\TsmlPositionChangeTracker;
 use TsmlForUnity\Positions\TsmlPositionViewFactory;
@@ -64,26 +69,32 @@ use Unity\Core\PostTypeCacheInvalidator;
 use Unity\Groups\Interfaces\Group;
 use Unity\Groups\Interfaces\GroupChangeTracker;
 use Unity\Groups\Interfaces\GroupFactory;
+use Unity\Groups\Interfaces\GroupFinder;
 use Unity\Groups\Interfaces\GroupRepository;
 use Unity\Groups\Interfaces\GroupViewFactory;
+use Unity\IntergroupMeetings\Interfaces\GroupAttendanceFinder;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeeting;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingChangeTracker;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingFactory;
+use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingFinder;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingGroupAttendanceFactory;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingGroupAttendanceRepository;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingOfficerAttendanceFactory;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingOfficerAttendanceRepository;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingRepository;
+use Unity\IntergroupMeetings\Interfaces\OfficerAttendanceFinder;
 use Unity\Locations\Interfaces\LocationFactory;
 use Unity\Locations\Interfaces\LocationRepository;
 use Unity\Meetings\CachingMeetingRepository;
 use Unity\Meetings\Interfaces\Meeting;
 use Unity\Meetings\Interfaces\MeetingFactory;
+use Unity\Meetings\Interfaces\MeetingFinder;
 use Unity\Meetings\Interfaces\MeetingRepository;
 use Unity\Members\CachingMemberRepository;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\Interfaces\MemberChangeTracker;
 use Unity\Members\Interfaces\MemberFactory;
+use Unity\Members\Interfaces\MemberFinder;
 use Unity\Members\MemberCacheInvalidator;
 use Unity\Members\Interfaces\MemberRevisor;
 use Unity\Members\Interfaces\MemberRepository;
@@ -91,6 +102,7 @@ use Unity\Members\Interfaces\MemberViewFactory;
 use Unity\Positions\Interfaces\Position;
 use Unity\Positions\Interfaces\PositionChangeTracker;
 use Unity\Positions\Interfaces\PositionFactory;
+use Unity\Positions\Interfaces\PositionFinder;
 use Unity\Positions\Interfaces\PositionRepository;
 use Unity\Positions\Interfaces\PositionViewFactory;
 use Unity\PrivacyPolicies\Interfaces\PrivacyPolicy;
@@ -118,7 +130,7 @@ class Plugin
      * looking for them first, so raise this whenever a release starts to
      * use something Unity has only just gained.
      */
-    public const MINIMUM_UNITY_VERSION = '2.509.0';
+    public const MINIMUM_UNITY_VERSION = '2.510.0';
 
     /** Whether a Unity this plugin can work with is running. */
     public static function unityIsAvailable(): bool
@@ -542,6 +554,8 @@ class Plugin
             }
         );
 
+        self::registerFinders($container);
+
         // Register GroupViewFactory
         $container->register(
             GroupViewFactory::class,
@@ -566,5 +580,52 @@ class Plugin
         );
 
         self::logDebug('Initialised', ['version' => defined('TSML_FOR_UNITY_VERSION') ? TSML_FOR_UNITY_VERSION : 'unknown']);
+    }
+
+    /**
+     * Register what searches and pages, as opposed to looking one record up.
+     *
+     * Each finder has a repository of its own rather than the registered one,
+     * which for members and meetings is Unity's cache. That holds whole lists
+     * and single records, so it has nothing to offer a search or a page.
+     */
+    private static function registerFinders(Container $container): void
+    {
+        $container->register(MemberFinder::class, static fn (ContainerInterface $c): MemberFinder => new TsmlMemberFinder(
+            new TsmlMemberRepository($c->get(MemberFactory::class))
+        ));
+
+        $container->register(GroupFinder::class, static fn (ContainerInterface $c): GroupFinder => new TsmlGroupFinder(
+            new TsmlGroupRepository($c->get(GroupFactory::class))
+        ));
+
+        $container->register(PositionFinder::class, static fn (ContainerInterface $c): PositionFinder => new TsmlPositionFinder(
+            new TsmlPositionRepository($c->get(PositionFactory::class))
+        ));
+
+        $container->register(MeetingFinder::class, static fn (ContainerInterface $c): MeetingFinder => new TsmlMeetingFinder(
+            new TsmlMeetingRepository($c->get(MeetingFactory::class))
+        ));
+
+        $container->register(IntergroupMeetingFinder::class, static fn (ContainerInterface $c): IntergroupMeetingFinder => new TsmlIntergroupMeetingFinder(
+            new TsmlIntergroupMeetingRepository($c->get(IntergroupMeetingFactory::class))
+        ));
+
+        // The registers answer for themselves.
+        $container->register(
+            GroupAttendanceFinder::class,
+            static fn (ContainerInterface $c): GroupAttendanceFinder =>
+                new TsmlIntergroupMeetingGroupAttendanceRepository(
+                    $c->get(IntergroupMeetingGroupAttendanceFactory::class)
+                )
+        );
+
+        $container->register(
+            OfficerAttendanceFinder::class,
+            static fn (ContainerInterface $c): OfficerAttendanceFinder =>
+                new TsmlIntergroupMeetingOfficerAttendanceRepository(
+                    $c->get(IntergroupMeetingOfficerAttendanceFactory::class)
+                )
+        );
     }
 }

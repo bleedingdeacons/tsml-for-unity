@@ -104,6 +104,12 @@ abstract class AbstractAttendanceRepository implements AttendanceRepository
         return $this->findAll(['intergroup_meeting_id' => $intergroupMeetingId]);
     }
 
+    /** @return array<int, TRecord> */
+    public function findByMeetingLabel(string $label): array
+    {
+        return $this->findAll(['meeting_label' => $label]);
+    }
+
     public function count(array $args = []): int
     {
         global $wpdb;

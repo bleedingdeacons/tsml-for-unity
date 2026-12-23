@@ -14,18 +14,25 @@ use Unity\Core\Interfaces\Configuration;
 use Unity\Core\Interfaces\PostTypes;
 use Unity\Groups\Interfaces\Group;
 use Unity\Groups\Interfaces\GroupFactory;
+use Unity\Groups\Interfaces\GroupFinder;
 use Unity\Groups\Interfaces\GroupRepository;
+use Unity\IntergroupMeetings\Interfaces\GroupAttendanceFinder;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeeting;
+use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingFinder;
+use Unity\IntergroupMeetings\Interfaces\OfficerAttendanceFinder;
 use Unity\Locations\Interfaces\LocationFactory;
 use Unity\Locations\Interfaces\LocationRepository;
 use Unity\Meetings\Interfaces\Meeting;
 use Unity\Meetings\Interfaces\MeetingFactory;
+use Unity\Meetings\Interfaces\MeetingFinder;
 use Unity\Meetings\Interfaces\MeetingRepository;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\Interfaces\MemberFactory;
+use Unity\Members\Interfaces\MemberFinder;
 use Unity\Members\Interfaces\MemberRepository;
 use Unity\Positions\Interfaces\Position;
 use Unity\Positions\Interfaces\PositionFactory;
+use Unity\Positions\Interfaces\PositionFinder;
 use Unity\Positions\Interfaces\PositionRepository;
 use Unity\PrivacyPolicies\Interfaces\PrivacyPolicy;
 
@@ -73,11 +80,11 @@ test('only a new enough Unity is supported', function (?string $version, bool $s
     expect(Plugin::supportsUnity($version))->toBe($supported);
 })->with([
     'none, or stood down by its kill switch' => [null, false],
-    'too old' => ['2.508.9', false],
+    'too old' => ['2.509.9', false],
     'too old, though it sorts later as text' => ['2.99.9', false],
     'the minimum' => [Plugin::MINIMUM_UNITY_VERSION, true],
-    'a later fix' => ['2.509.1', true],
-    'a later feature' => ['2.510.0', true],
+    'a later fix' => ['2.510.1', true],
+    'a later feature' => ['2.511.0', true],
 ]);
 
 test('the running Unity is read from the version it declares', function () {
@@ -159,6 +166,21 @@ test('resolved services implement the unity contracts they are registered agains
         expect($this->container->get($id))->toBeInstanceOf($id, $id . ' must resolve to something satisfying its own contract');
     }
 });
+
+it('offers a finder for everything other plugins search or page through', function (string $finder) {
+    Plugin::registerWithUnity($this->container);
+
+    expect($this->container->has($finder))->toBeTrue()
+        ->and($this->container->get($finder))->toBeInstanceOf($finder);
+})->with([
+    MemberFinder::class,
+    GroupFinder::class,
+    PositionFinder::class,
+    MeetingFinder::class,
+    IntergroupMeetingFinder::class,
+    GroupAttendanceFinder::class,
+    OfficerAttendanceFinder::class,
+]);
 
 test('services are resolved once and reused', function () {
     Plugin::registerWithUnity($this->container);
