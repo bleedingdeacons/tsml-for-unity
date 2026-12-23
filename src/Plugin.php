@@ -49,6 +49,7 @@ use TsmlForUnity\Positions\TsmlPositionViewFactory;
 use TsmlForUnity\PrivacyPolicies\TsmlPrivacyPolicyFactory;
 use TsmlForUnity\PrivacyPolicies\TsmlPrivacyPolicyFields;
 use TsmlForUnity\PrivacyPolicies\TsmlPrivacyPolicyRepository;
+use TsmlForUnity\Support\TsmlPostTypes;
 
 use Unity\Auth\Interfaces\PasswordCredentialRepository;
 use Unity\Committees\Interfaces\Committee;
@@ -58,6 +59,7 @@ use Unity\Contacts\Interfaces\ContactFactory;
 use Unity\Core\Interfaces\Cache;
 use Unity\Core\Interfaces\Configuration;
 use Unity\Core\Interfaces\Container;
+use Unity\Core\Interfaces\PostTypes;
 use Unity\Core\PostTypeCacheInvalidator;
 use Unity\Groups\Interfaces\Group;
 use Unity\Groups\Interfaces\GroupChangeTracker;
@@ -116,7 +118,7 @@ class Plugin
      * looking for them first, so raise this whenever a release starts to
      * use something Unity has only just gained.
      */
-    public const MINIMUM_UNITY_VERSION = '2.506.0';
+    public const MINIMUM_UNITY_VERSION = '2.509.0';
 
     /** Whether a Unity this plugin can work with is running. */
     public static function unityIsAvailable(): bool
@@ -229,6 +231,9 @@ class Plugin
     {
         // Configuration
         $config = $container->get(Configuration::class);
+
+        // The post type each model is stored as
+        $container->register(PostTypes::class, static fn (): PostTypes => new TsmlPostTypes());
 
         // Register the member password store.
         //

@@ -11,17 +11,23 @@ use Unity\Committees\Interfaces\Committee;
 use Unity\Committees\Interfaces\CommitteeFactory;
 use Unity\Committees\Interfaces\CommitteeRepository;
 use Unity\Core\Interfaces\Configuration;
+use Unity\Core\Interfaces\PostTypes;
+use Unity\Groups\Interfaces\Group;
 use Unity\Groups\Interfaces\GroupFactory;
 use Unity\Groups\Interfaces\GroupRepository;
+use Unity\IntergroupMeetings\Interfaces\IntergroupMeeting;
 use Unity\Locations\Interfaces\LocationFactory;
 use Unity\Locations\Interfaces\LocationRepository;
+use Unity\Meetings\Interfaces\Meeting;
 use Unity\Meetings\Interfaces\MeetingFactory;
 use Unity\Meetings\Interfaces\MeetingRepository;
 use Unity\Members\Interfaces\Member;
 use Unity\Members\Interfaces\MemberFactory;
 use Unity\Members\Interfaces\MemberRepository;
+use Unity\Positions\Interfaces\Position;
 use Unity\Positions\Interfaces\PositionFactory;
 use Unity\Positions\Interfaces\PositionRepository;
+use Unity\PrivacyPolicies\Interfaces\PrivacyPolicy;
 
 /*
  * Tests for the plugin's Unity integration.
@@ -67,11 +73,11 @@ test('only a new enough Unity is supported', function (?string $version, bool $s
     expect(Plugin::supportsUnity($version))->toBe($supported);
 })->with([
     'none, or stood down by its kill switch' => [null, false],
-    'too old' => ['2.505.0', false],
+    'too old' => ['2.508.9', false],
     'too old, though it sorts later as text' => ['2.99.9', false],
     'the minimum' => [Plugin::MINIMUM_UNITY_VERSION, true],
-    'a later fix' => ['2.506.1', true],
-    'a later feature' => ['2.507.0', true],
+    'a later fix' => ['2.509.1', true],
+    'a later feature' => ['2.510.0', true],
 ]);
 
 test('the running Unity is read from the version it declares', function () {
@@ -100,6 +106,27 @@ it('registers the core factories and repositories', function () {
     ) {
         expect($this->container->registeredIds())->toContain($id);
     }
+});
+
+/*
+ * Plugins that have not moved to PostTypes yet still read POST_TYPE from the
+ * configuration, so the two have to agree.
+ */
+it('names the same post types as the configuration', function () {
+    Plugin::registerWithUnity($this->container);
+    $postTypes = $this->container->get(PostTypes::class);
+
+    expect([
+        Member::class => $postTypes->member(),
+        Position::class => $postTypes->position(),
+        Meeting::class => $postTypes->meeting(),
+        Group::class => $postTypes->group(),
+        IntergroupMeeting::class => $postTypes->intergroupMeeting(),
+        PrivacyPolicy::class => $postTypes->privacyPolicy(),
+    ])->toEqual(array_filter(array_map(
+        static fn (array $fields): ?string => $fields['POST_TYPE'] ?? null,
+        $this->storedConfig
+    )));
 });
 
 /*
