@@ -212,11 +212,12 @@ class TsmlPrivacyPolicyRepository extends AbstractPostRepository implements Priv
 
         $encodedTitle = PostTitle::encode($policy->getTitle());
 
+        // No post_status, so the policy keeps the one it has: naming 'publish'
+        // here would take a binned one back out of the bin.
         $postData = [
             'ID' => $postId,
             'post_title' => $encodedTitle,
             'post_type' => TsmlPrivacyPolicyFields::POST_TYPE,
-            'post_status' => 'publish',
         ];
 
         $result = wp_update_post($postData, true);

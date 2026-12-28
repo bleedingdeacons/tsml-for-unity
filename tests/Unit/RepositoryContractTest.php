@@ -229,3 +229,34 @@ test('an unknown id or another post type is null', function (string $repository,
         ->and($repository->findById(CONTRACT_UNKNOWN_ID))->toBeNull()
         ->and($repository->findById(CONTRACT_PAGE_ID))->toBeNull();
 })->with(CONTRACT_REPOSITORIES);
+
+/*
+ * A tablet can hold a record that somebody has since binned, and save it back.
+ * That used to publish it again.
+ */
+test('saving a record leaves it in the bin, or wherever else it is', function (string $kind, string $status) {
+    [$repository, $factory, $postType] = CONTRACT_REPOSITORIES[$kind];
+    $records = contractRepository($repository, $factory, $postType);
+    WpState::$posts[1]->post_status = $status;
+
+    // A position is only saved with these filled in; the others ignore them.
+    Functions\when('get_fields')->justReturn([
+        TsmlPositionFields::LONG_NAME => 'Chair',
+        TsmlPositionFields::SHORT_DESCRIPTION => 'Chair',
+        TsmlPositionFields::EMAIL_ADDRESS => 'chair@example.org',
+        TsmlPositionFields::SUMMARY => 'Chairs the meeting',
+    ]);
+
+    // As WordPress does it: what is not given keeps its stored value.
+    Functions\when('wp_update_post')->alias(static function (array $data): int {
+        foreach ($data as $field => $value) {
+            WpState::$posts[$data['ID']]->{$field} = $value;
+        }
+
+        return $data['ID'];
+    });
+    Functions\when('update_field')->justReturn(true);
+
+    expect($records->update($records->findById(1)))->toBeTrue()
+        ->and(WpState::$posts[1]->post_status)->toBe($status);
+})->with(['group', 'member', 'position', 'privacy policy'])->with(['trash', 'draft', 'publish']);
