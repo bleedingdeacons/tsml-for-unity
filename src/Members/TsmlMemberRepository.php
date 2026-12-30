@@ -267,11 +267,12 @@ class TsmlMemberRepository extends AbstractPostRepository implements MemberRepos
 
         $encodedName = PostTitle::encode($member->getAnonymousName());
 
+        // No post_status, so the member keeps the one it has: naming 'publish'
+        // here would take a binned one back out of the bin.
         $postData = [
             'ID' => $postId,
             'post_title' => $encodedName,
             'post_type' => TsmlMemberFields::POST_TYPE,
-            'post_status' => 'publish',
         ];
 
         $result = wp_update_post($postData, true);

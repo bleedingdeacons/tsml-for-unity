@@ -6,7 +6,6 @@ namespace TsmlForUnity\Tests\Unit;
 
 use BleedingDeacons\WpMocks\WpState;
 use Brain\Monkey\Functions;
-use Exception;
 use TsmlForUnity\Groups\TsmlGroupFactory;
 use TsmlForUnity\Groups\TsmlGroupFields;
 use TsmlForUnity\Groups\TsmlGroupRepository;
@@ -34,9 +33,6 @@ use Unity\Positions\Interfaces\PositionFactory;
  * on the arguments produced, because that is where the behaviour lives —
  * in particular count(), which deliberately forces a lightweight ids-only
  * query regardless of what the caller asked for.
- *
- * delete() is unimplemented on the group and position repositories and
- * throws; that is pinned here so the contract cannot quietly change.
  */
 
 beforeEach(function () {
@@ -144,12 +140,6 @@ test('group count is zero when the query returns nothing usable', function () {
     expect($repository->count())->toBe(0);
 });
 
-test('group delete is explicitly unimplemented', function () {
-    $repository = new TsmlGroupRepository($this->createMock(GroupFactory::class));
-
-    $repository->delete(1);
-})->throws(Exception::class, 'Delete is not implemented');
-
 // ══ Group factory setters ═════════════════════════════════════════
 test('group factory dependencies can be supplied after construction', function () {
     $factory = new TsmlGroupFactory();
@@ -211,12 +201,6 @@ test('position count is zero when the query returns nothing usable', function ()
 
     expect($repository->count())->toBe(0);
 });
-
-test('position delete is explicitly unimplemented', function () {
-    $repository = new TsmlPositionRepository($this->createMock(PositionFactory::class));
-
-    $repository->delete(1);
-})->throws(Exception::class, 'Delete is not implemented');
 
 // ══ Member repository ═════════════════════════════════════════════
 test('member count asks only for ids', function () {

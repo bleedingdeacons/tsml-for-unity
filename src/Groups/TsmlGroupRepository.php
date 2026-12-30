@@ -9,7 +9,6 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Exception;
 use TsmlForUnity\Repositories\AbstractPostRepository;
 use TsmlForUnity\Support\PostTitle;
 use Unity\Groups\Interfaces\Group;
@@ -109,11 +108,12 @@ class TsmlGroupRepository extends AbstractPostRepository implements GroupReposit
 
         $encodedTitle = PostTitle::encode($group->getTitle());
 
+        // No post_status, so the group keeps the one it has: naming 'publish'
+        // here would take a binned one back out of the bin.
         $postData = [
             'ID' => $postId,
             'post_title' => $encodedTitle,
             'post_type' => TsmlGroupFields::POST_TYPE,
-            'post_status' => 'publish',
         ];
 
         $result = wp_update_post($postData, true);
@@ -129,14 +129,6 @@ class TsmlGroupRepository extends AbstractPostRepository implements GroupReposit
         }
 
         return true;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function delete(int $id): bool
-    {
-        throw new Exception('Delete is not implemented');
     }
 
     /**

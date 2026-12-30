@@ -11,13 +11,16 @@ if (!defined('ABSPATH')) {
 
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingOfficerAttendance;
 use Unity\IntergroupMeetings\Interfaces\IntergroupMeetingOfficerAttendanceRepository;
+use Unity\IntergroupMeetings\Interfaces\OfficerAttendanceFinder;
 
 /**
  * The register of officers attending intergroup meetings.
  *
  * @extends AbstractAttendanceRepository<IntergroupMeetingOfficerAttendance>
  */
-class TsmlIntergroupMeetingOfficerAttendanceRepository extends AbstractAttendanceRepository implements IntergroupMeetingOfficerAttendanceRepository
+class TsmlIntergroupMeetingOfficerAttendanceRepository extends AbstractAttendanceRepository implements
+    IntergroupMeetingOfficerAttendanceRepository,
+    OfficerAttendanceFinder
 {
     public function __construct(private readonly TsmlIntergroupMeetingOfficerAttendanceFactory $factory)
     {
@@ -50,6 +53,12 @@ class TsmlIntergroupMeetingOfficerAttendanceRepository extends AbstractAttendanc
     public function findById(int $id): ?IntergroupMeetingOfficerAttendance
     {
         return parent::findById($id);
+    }
+
+    public function findByPosition(int $positionId): array
+    {
+        // The column is called the officer, and holds the position.
+        return $this->findAll(['officer_id' => $positionId]);
     }
 
     public function save(IntergroupMeetingOfficerAttendance $attendance): bool

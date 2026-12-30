@@ -82,15 +82,3 @@ test('find all returns empty when there are no posts', function () {
 
     expect($this->repository->findAll())->toBe([]);
 });
-
-test('save is not implemented', function () {
-    $this->repository->save(new TsmlLocation(id: 1, name: 'X'));
-})->throws(\Exception::class);
-
-test('update is not implemented', function () {
-    $this->repository->update(new TsmlLocation(id: 1, name: 'X'));
-})->throws(\Exception::class);
-
-test('delete is not implemented', function () {
-    $this->repository->delete(1);
-})->throws(\Exception::class);

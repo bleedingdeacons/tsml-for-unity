@@ -9,7 +9,6 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use Exception;
 use TsmlForUnity\Repositories\AbstractPostRepository;
 use TsmlForUnity\Support\PostTitle;
 use Unity\Positions\Interfaces\Position;
@@ -112,11 +111,12 @@ class TsmlPositionRepository extends AbstractPostRepository implements PositionR
 
         $encodedName = PostTitle::encode($position->getLongName());
 
+        // No post_status, so the position keeps the one it has: naming 'publish'
+        // here would take a binned one back out of the bin.
         $postData = [
             'ID' => $postId,
             'post_title' => $encodedName,
             'post_type' => TsmlPositionFields::POST_TYPE,
-            'post_status' => 'publish',
         ];
 
         $result = wp_update_post($postData, true);
@@ -135,13 +135,5 @@ class TsmlPositionRepository extends AbstractPostRepository implements PositionR
         }
 
         return true;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function delete(int $id): bool
-    {
-        throw new Exception('Delete is not implemented');
     }
 }
